@@ -1,18 +1,38 @@
 using UnityEngine;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
-// Prototype v0: cube whose size the player changes just by looking at it and tilting
-// their head left/right (roll) - no button needed. Tilt one way to grow, the other way
-// to shrink; level your head (or look away) to stop. Hooks into CameraInteract's Twist
-// mode via TwistUpdate(float), which it now sends every frame while the object is gazed
-// at, instead of only firing once when a twist gesture crosses its threshold.
+// The one script every guessable object needs (horse, cube, any future animal or prop).
+// Add it to the model's root, set "Real Size Meters" - that's it. On Start it:
+//   - measures the model in the pose the player sees (idle animation, not the editor
+//     pose), so "size" always means the height of its 3D box: floor to top of head/ears,
+//   - gives it a random starting size that is clearly wrong (and within min/max), so the
+//     player really has to resize it,
+//   - keeps its lowest point on the floor whatever its size,
+//   - adds a box collider for gaze if the model has none,
+//   - stops walking/gravity scripts that would fight the resize.
+// The player resizes it by looking at it and tilting their head left/right (roll), via
+// CameraInteract's Twist mode, which sends TwistUpdate(roll) every frame while gazed at.
+// On confirm (ConfirmButton) it shows a translucent ghost at the real size on the same spot.
 public class SizeInteractable : Interactive
 {
-    [Tooltip("The size (in meters) this object should end up at once revealed.")]
+    [Tooltip("Real height of this thing in meters: floor to the very top (for animals: top of the head/ears, head held up as in the idle animation).")]
     public float realSizeMeters = 1.3f;
+    [Tooltip("Smallest height (m) the player can shrink it to.")]
     public float minSize = 0.05f;
+    [Tooltip("Largest height (m) the player can grow it to. Keep it below the ceiling.")]
     public float maxSize = 10f;
-    [Tooltip("World Y of the floor this object stands on; it stays anchored to it while resizing.")]
+    [Tooltip("World Y of the floor this object stands on; its lowest point stays on it while resizing.")]
     public float floorY = 0f;
+
+    [Header("Random start size")]
+    [Tooltip("Start at a random wrong size so the player has to resize it.")]
+    public bool randomizeStartSize = true;
+    [Tooltip("Start at least this many times bigger or smaller than the real size (1.5 = at least 50% off).")]
+    public float startMinFactor = 1.5f;
+    [Tooltip("Start at most this many times bigger or smaller than the real size.")]
+    public float startMaxFactor = 4f;
 
     [Header("Twist-to-resize")]
     [Tooltip("Head roll (degrees) below this is ignored, so a level head doesn't drift the size.")]
@@ -24,12 +44,129 @@ public class SizeInteractable : Interactive
     [Tooltip("Flip this if tilting right shrinks instead of grows on your device.")]
     public bool invertDirection = true;
 
-    public float CurrentSize => transform.localScale.x;
+    [Header("Setup")]
+    [Tooltip("Disable walking/gravity scripts (e.g. the animal CreatureMover) so they can't fight the resize and make the model bob up and down.")]
+    public bool freezeLocomotion = true;
+    [Tooltip("Add a box collider around the model if it has none, so the player's gaze can hit it.")]
+    public bool autoGazeCollider = true;
+    [Tooltip("Material for the translucent real-size ghost shown after OK (SizeItUp/Ghost shader). Filled in automatically when the component is added.")]
+    public Material ghostMaterial;
+
+    // Measured once, per unit of localScale: model height, and the lowest point's offset
+    // from the pivot along Y (negative = below pivot; -0.5 for a centered cube, ~0 for an
+    // animal whose pivot is at its feet).
+    float heightPerScale = 1f;
+    float bottomOffsetPerScale = -0.5f;
+    bool measured;
+
+    public float CurrentSize
+    {
+        get { EnsureMeasured(); return transform.localScale.y * heightPerScale; }
+    }
+    public float StartSize { get; private set; }
     public bool Revealed { get; private set; }
+    public GameObject Ghost { get; private set; }
 
     void Awake()
     {
         interactModeOverride = InteractMode.Twist;
+
+        if (freezeLocomotion)
+        {
+            // These move the model through a CharacterController with gravity every frame,
+            // which fights our positioning and makes the model jump while it resizes.
+            var mover = GetComponent<ithappy.Animals_FREE.CreatureMover>();
+            if (mover != null) mover.enabled = false;
+            var input = GetComponent<ithappy.Animals_FREE.MovePlayerInput>();
+            if (input != null) input.enabled = false;
+        }
+    }
+
+    // Start, not Awake: the Animator is initialized by now, so the idle pose can be applied
+    // before measuring.
+    void Start()
+    {
+        EnsureMeasured();
+        if (autoGazeCollider) EnsureGazeCollider();
+        if (randomizeStartSize) SetSize(PickStartSize());
+        else SetSize(CurrentSize); // still snap it onto the floor
+        StartSize = CurrentSize;
+    }
+
+    // ---------------------------------------------------------------- measuring
+
+    void EnsureMeasured()
+    {
+        if (measured) return;
+        measured = true;
+
+        float scaleY = transform.localScale.y;
+        ModelMeasure.RefreshPose(gameObject);
+        if (!TryGetVisualYRange(out float minY, out float maxY) || scaleY <= 0f) return;
+
+        float pivotY = transform.position.y;
+        heightPerScale = Mathf.Max((maxY - minY) / scaleY, 1e-4f);
+        bottomOffsetPerScale = (minY - pivotY) / scaleY;
+    }
+
+    bool TryGetVisualYRange(out float minY, out float maxY)
+    {
+        minY = maxY = 0f;
+        if (ModelMeasure.TryGetWorldBounds(gameObject, out Bounds b))
+        {
+            minY = b.min.y;
+            maxY = b.max.y;
+            return true;
+        }
+
+        // No mesh (e.g. empty placeholder): fall back to colliders.
+        bool found = false;
+        minY = float.MaxValue;
+        maxY = float.MinValue;
+        foreach (Collider col in GetComponentsInChildren<Collider>())
+        {
+            minY = Mathf.Min(minY, col.bounds.min.y);
+            maxY = Mathf.Max(maxY, col.bounds.max.y);
+            found = true;
+        }
+        return found;
+    }
+
+    void EnsureGazeCollider()
+    {
+        foreach (Collider c in GetComponentsInChildren<Collider>())
+            if (c.enabled) return;
+
+        // Box in the object's own space, so it scales and turns with the model.
+        if (!ModelMeasure.TryGetBounds(gameObject, transform.worldToLocalMatrix, out Bounds local)) return;
+        var box = gameObject.AddComponent<BoxCollider>();
+        box.center = local.center;
+        box.size = local.size;
+    }
+
+    // ---------------------------------------------------------------- sizing
+
+    // A random height that is clearly wrong: between startMinFactor and startMaxFactor
+    // times bigger or smaller than the real size (picked evenly in "doublings", so 2x too
+    // big is as likely as 2x too small), and always inside [minSize, maxSize].
+    public float PickStartSize()
+    {
+        float real = Mathf.Clamp(realSizeMeters, minSize, maxSize);
+        float lo = Mathf.Log(Mathf.Max(1.01f, startMinFactor), 2f);
+        float hi = Mathf.Max(lo, Mathf.Log(Mathf.Max(1.01f, startMaxFactor), 2f));
+        float roomUp = Mathf.Log(maxSize / real, 2f);    // doublings available above real
+        float roomDown = Mathf.Log(real / minSize, 2f);  // doublings available below real
+
+        bool canGrow = roomUp >= lo, canShrink = roomDown >= lo;
+        float dir;
+        if (canGrow && canShrink) dir = Random.value < 0.5f ? 1f : -1f;
+        else if (canGrow) dir = 1f;
+        else if (canShrink) dir = -1f;
+        else return roomUp >= roomDown ? maxSize : minSize; // limits too tight: go as far off as allowed
+
+        float room = dir > 0f ? roomUp : roomDown;
+        float doublings = Random.Range(lo, Mathf.Min(hi, room));
+        return Mathf.Clamp(real * Mathf.Pow(2f, dir * doublings), minSize, maxSize);
     }
 
     void TwistUpdate(float rollDegrees)
@@ -45,19 +182,135 @@ public class SizeInteractable : Interactive
         SetSize(CurrentSize * Mathf.Pow(2f, doublings));
     }
 
+    // Sets the object's height in meters, keeping its lowest point on floorY.
     public void SetSize(float size)
     {
+        EnsureMeasured();
         size = Mathf.Clamp(size, minSize, maxSize);
-        transform.localScale = Vector3.one * size;
+        float scale = size / heightPerScale;
+
+        transform.localScale = Vector3.one * scale;
         Vector3 pos = transform.position;
-        transform.position = new Vector3(pos.x, floorY + size * 0.5f, pos.z);
+        transform.position = new Vector3(pos.x, floorY - bottomOffsetPerScale * scale, pos.z);
+
+        // Auto Sync Transforms is off in this project: push the new pose to physics right
+        // away so the gaze raycast and any CharacterController see where the model really is.
+        Physics.SyncTransforms();
     }
 
+    // localScale that gives this object the given height, and the pivot Y that keeps its
+    // lowest point on floorY at that scale.
+    public float ScaleForSize(float sizeMeters) { EnsureMeasured(); return sizeMeters / heightPerScale; }
+    public float PivotYForScale(float scale) { EnsureMeasured(); return floorY - bottomOffsetPerScale * scale; }
+    // Height of the pivot above the object's lowest point, for a given scale (used to stand
+    // copies of this object on other surfaces, e.g. trophy pedestals).
+    public float PivotAboveBottom(float scale) { EnsureMeasured(); return -bottomOffsetPerScale * scale; }
+
+    // ---------------------------------------------------------------- reveal
+
+    // Leaves the guessed object exactly as the player sized it and overlays a translucent
+    // ghost of the same object at its real size, on the same spot, so the player sees how
+    // far off they were.
     public void Reveal()
     {
+        if (Revealed) return;
         Revealed = true;
-        SetSize(realSizeMeters);
-        Renderer rend = GetComponent<Renderer>();
-        if (rend != null) rend.material.color = new Color(0.3f, 0.85f, 0.4f);
+        Ghost = CreateGhost();
     }
+
+    // Undo a reveal (if any) and put the object back to the size it started the round at,
+    // so the player can try again. Used by the Restart button.
+    public void ResetGuess()
+    {
+        if (Ghost != null) Destroy(Ghost);
+        Ghost = null;
+        Revealed = false;
+        SetSize(StartSize > 0f ? StartSize : PickStartSize());
+    }
+
+    static Material fallbackGhostMaterial;
+
+    GameObject CreateGhost()
+    {
+        GameObject ghost = Instantiate(gameObject, transform.parent);
+        ghost.name = gameObject.name + "_Ghost";
+        MakeInert(ghost);
+
+        float scale = ScaleForSize(realSizeMeters);
+        ghost.transform.localScale = Vector3.one * scale;
+        Vector3 pos = transform.position;
+        ghost.transform.position = new Vector3(pos.x, PivotYForScale(scale), pos.z);
+        ghost.transform.rotation = transform.rotation;
+
+        Material mat = ghostMaterial;
+        if (mat == null)
+        {
+            if (fallbackGhostMaterial == null)
+            {
+                Shader s = Shader.Find("SizeItUp/Ghost");
+                if (s != null) fallbackGhostMaterial = new Material(s);
+            }
+            mat = fallbackGhostMaterial;
+        }
+        if (mat != null)
+        {
+            foreach (Renderer r in ghost.GetComponentsInChildren<Renderer>())
+            {
+                var mats = new Material[r.sharedMaterials.Length];
+                for (int i = 0; i < mats.Length; i++) mats[i] = mat;
+                r.sharedMaterials = mats;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+            }
+        }
+
+        // Keep the ghost's animation in step with the original so they overlap nicely.
+        Animator src = GetComponent<Animator>();
+        Animator dst = ghost.GetComponent<Animator>();
+        if (src != null && dst != null && src.isActiveAndEnabled && src.runtimeAnimatorController != null)
+        {
+            AnimatorStateInfo state = src.GetCurrentAnimatorStateInfo(0);
+            dst.Play(state.fullPathHash, 0, state.normalizedTime);
+        }
+        return ghost;
+    }
+
+    // Turns a copy of an interactive object into pure decoration: no gaze target, no
+    // scripts, no physics - but the Animator keeps playing so animals still look alive.
+    // Components are disabled rather than destroyed because e.g. CreatureMover requires
+    // its CharacterController, so destroying the collider first would fail.
+    // Called right after Instantiate, so the copy's Start never runs (no random size).
+    public static void MakeInert(GameObject go)
+    {
+        foreach (MonoBehaviour mb in go.GetComponentsInChildren<MonoBehaviour>())
+            if (!(mb is SizeRuler)) mb.enabled = false;
+        foreach (Collider col in go.GetComponentsInChildren<Collider>())
+            col.enabled = false;
+        foreach (Rigidbody rb in go.GetComponentsInChildren<Rigidbody>())
+            rb.isKinematic = true;
+    }
+
+    // ---------------------------------------------------------------- editor
+
+    void OnValidate()
+    {
+        realSizeMeters = Mathf.Max(0.01f, realSizeMeters);
+        minSize = Mathf.Clamp(minSize, 0.01f, realSizeMeters);
+        maxSize = Mathf.Max(maxSize, realSizeMeters);
+        startMinFactor = Mathf.Max(1.01f, startMinFactor);
+        startMaxFactor = Mathf.Max(startMinFactor, startMaxFactor);
+    }
+
+#if UNITY_EDITOR
+    // Runs when the component is added in the editor: fill in the ghost material and add
+    // the size ruler, so a new guessable object works with zero manual setup.
+    void Reset()
+    {
+        string[] guids = AssetDatabase.FindAssets("Ghost t:Material", new[] { "Assets/Materials/SizePrototype" });
+        if (guids.Length > 0)
+            ghostMaterial = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guids[0]));
+        if (GetComponent<SizeRuler>() == null)
+            Undo.AddComponent<SizeRuler>(gameObject);
+    }
+#endif
 }

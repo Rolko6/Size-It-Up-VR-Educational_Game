@@ -7,26 +7,26 @@ using System.Collections.Generic;
 public class TrophyShelf : MonoBehaviour
 {
     public List<Transform> pedestals = new List<Transform>();
+    [Tooltip("Height (m) of the small trophy copy.")]
     public float trophyDisplaySize = 0.25f;
 
     int nextIndex = 0;
 
-    public bool PlaceTrophy(GameObject source)
+    public bool PlaceTrophy(SizeInteractable source)
     {
         if (nextIndex >= pedestals.Count) return false;
         Transform pedestal = pedestals[nextIndex];
         nextIndex++;
 
-        GameObject trophy = Instantiate(source, pedestal);
+        GameObject trophy = Instantiate(source.gameObject, pedestal);
         trophy.name = source.name + "_Trophy";
-        trophy.transform.localPosition = Vector3.zero;
-        trophy.transform.localRotation = Quaternion.identity;
-        trophy.transform.localScale = Vector3.one * trophyDisplaySize;
+        SizeInteractable.MakeInert(trophy);
 
-        foreach (Collider col in trophy.GetComponentsInChildren<Collider>())
-            Destroy(col);
-        foreach (MonoBehaviour comp in trophy.GetComponentsInChildren<MonoBehaviour>())
-            Destroy(comp);
+        // Size it by height in meters and stand its lowest point on the pedestal spot.
+        float scale = source.ScaleForSize(trophyDisplaySize);
+        trophy.transform.localRotation = Quaternion.identity;
+        trophy.transform.localScale = Vector3.one * scale;
+        trophy.transform.position = pedestal.position + Vector3.up * source.PivotAboveBottom(scale);
 
         return true;
     }
