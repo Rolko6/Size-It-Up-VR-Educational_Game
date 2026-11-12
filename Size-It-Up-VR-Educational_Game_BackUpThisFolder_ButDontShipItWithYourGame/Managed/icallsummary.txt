@@ -309,8 +309,13 @@ UnityEngine.AnimationCurve::SmoothTangents_Injected
 UnityEngine.AnimationCurve::get_keys_Injected
 UnityEngine.AnimationCurve::set_keys_Injected
 UnityEngine.Animations.AnimationLayerMixerPlayable::SetSingleLayerOptimizationInternal
+UnityEngine.Animator::IsInIKPass_Injected
 UnityEngine.Animator::get_hasBoundPlayables_Injected
+UnityEngine.Animator::get_logWarnings_Injected
 UnityEngine.Animator::ResetTriggerString_Injected
+UnityEngine.Animator::SetFloatString_Injected
+UnityEngine.Animator::SetLookAtPositionInternal_Injected
+UnityEngine.Animator::SetLookAtWeightInternal_Injected
 UnityEngine.Animator::SetTriggerString_Injected
 UnityEngine.Application::get_isBatchMode
 UnityEngine.Application::get_isFocused
@@ -450,6 +455,9 @@ UnityEngine.CanvasRenderer::set_cull_Injected
 UnityEngine.CanvasRenderer::set_hasPopInstruction_Injected
 UnityEngine.CanvasRenderer::set_materialCount_Injected
 UnityEngine.CanvasRenderer::set_popMaterialCount_Injected
+UnityEngine.CharacterController::get_isGrounded_Injected
+UnityEngine.CharacterController::get_stepOffset_Injected
+UnityEngine.CharacterController::Move_Injected
 UnityEngine.Collider::get_enabled_Injected
 UnityEngine.Collider::get_attachedRigidbody_Injected
 UnityEngine.Collider::ClosestPoint_Injected
@@ -578,6 +586,7 @@ UnityEngine.Font::Internal_CreateFont_Injected
 UnityEngine.FrameTimingManager::GetLatestTimings_Injected
 UnityEngine.FrameTimingManager::CaptureFrameTimings
 UnityEngine.GameObject::GetComponentsInternal_Injected
+UnityEngine.GameObject::IsDestroying_Injected
 UnityEngine.GameObject::get_activeInHierarchy_Injected
 UnityEngine.GameObject::get_activeSelf_Injected
 UnityEngine.GameObject::get_isStatic_Injected
@@ -762,6 +771,7 @@ UnityEngine.IntegratedSubsystem::Start_Injected
 UnityEngine.IntegratedSubsystem::Stop_Injected
 UnityEngine.Internal.InputUnsafeUtility::GetButtonDown_Injected
 UnityEngine.Internal.InputUnsafeUtility::GetButtonUp__Unmanaged
+UnityEngine.Internal.InputUnsafeUtility::GetButton_Injected
 UnityEngine.Internal.InputUnsafeUtility::GetButton__Unmanaged
 UnityEngine.Internal.InputUnsafeUtility::GetKeyDownString__Unmanaged
 UnityEngine.Internal.InputUnsafeUtility::GetKeyString__Unmanaged
@@ -769,6 +779,7 @@ UnityEngine.Internal.InputUnsafeUtility::GetKeyUpString__Unmanaged
 UnityEngine.Internal.InputUnsafeUtility::GetButtonDown__Unmanaged
 UnityEngine.Internal.InputUnsafeUtility::GetAxisRaw_Injected
 UnityEngine.Internal.InputUnsafeUtility::GetAxisRaw__Unmanaged
+UnityEngine.Internal.InputUnsafeUtility::GetAxis_Injected
 UnityEngine.Internal.InputUnsafeUtility::GetAxis__Unmanaged
 UnityEngine.Jobs.TransformAccess::GetLocalScale
 UnityEngine.Jobs.TransformAccess::GetLocalToWorldMatrix
@@ -976,6 +987,7 @@ UnityEngine.Object::IsPersistent_Injected
 UnityEngine.Object::GetOffsetOfInstanceIDInCPlusPlusObject
 UnityEngine.Object::FindObjectFromInstanceID_Injected
 UnityEngine.Object::ForceLoadFromInstanceID_Injected
+UnityEngine.Object::Internal_CloneSingleWithParent_Injected
 UnityEngine.Object::Internal_CloneSingle_Injected
 UnityEngine.Object::DestroyImmediate_Injected
 UnityEngine.Object::Destroy_Injected
@@ -1005,6 +1017,7 @@ UnityEngine.Physics::Internal_RaycastAll_Injected
 UnityEngine.Physics::SendOnCollisionEnter_Injected
 UnityEngine.Physics::SendOnCollisionExit_Injected
 UnityEngine.Physics::SendOnCollisionStay_Injected
+UnityEngine.Physics::get_gravity_Injected
 UnityEngine.Physics2D::get_queriesHitTriggers
 UnityEngine.Physics2D::GetRayIntersectionAll_Internal_Injected
 UnityEngine.PhysicsScene::Internal_Raycast_Injected
@@ -1812,7 +1825,9 @@ UnityEngine.Transform::get_childCount_Injected
 UnityEngine.Transform::FindRelativeTransformWithPath_Injected
 UnityEngine.Transform::GetChild_Injected
 UnityEngine.Transform::GetParent_Injected
+UnityEngine.Transform::Internal_LookAt_Injected
 UnityEngine.Transform::InverseTransformPoint_Injected
+UnityEngine.Transform::RotateAroundInternal_Injected
 UnityEngine.Transform::SetAsFirstSibling_Injected
 UnityEngine.Transform::SetLocalPositionAndRotation_Injected
 UnityEngine.Transform::SetParent_Injected

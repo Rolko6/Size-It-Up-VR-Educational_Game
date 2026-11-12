@@ -49,6 +49,9 @@ public class CameraInteract : MonoBehaviour
 
     void Update()
     {
+        Interactive previousSelected = selected;
+        InteractMode previousMode = lastMode;
+
         if (Physics.Raycast(transform.position, transform.forward, out hit, maxInteractDistance, interactLayer) && hit.transform.GetComponent<Interactive>())
         {
             if (!selected || hit.transform.gameObject != selected.gameObject)
@@ -95,6 +98,12 @@ public class CameraInteract : MonoBehaviour
             Vector3 crosshairEuler = new Vector3(0, -90, 90);
             crosshairEuler.x = transform.rotation.eulerAngles.z;
             crosshairEuler.x = crosshairEuler.x > 180 ? crosshairEuler.x-360 : crosshairEuler.x;
+
+            // Continuous value while gazing (e.g. twist-to-resize): the absolute head roll in
+            // degrees (0 = level), sent every frame regardless of the discrete ±45 deg gesture below.
+            if (selected)
+                selected.SendMessage("TwistUpdate", crosshairEuler.x, SendMessageOptions.DontRequireReceiver);
+
             float angdiff = (crosshairEuler.x-startAngle)*twistMultiplier;
             crosshairEuler.x = Mathf.Clamp(angdiff, -45f, 45f);
 
@@ -122,5 +131,9 @@ public class CameraInteract : MonoBehaviour
             if (angdiff > -30f && angdiff < 30f)
                 rollReset = true;
         }
+
+        // Gaze left a Twist object (moved to another object or to nothing): tell it to stop.
+        if (previousSelected != selected && previousSelected != null && previousMode == InteractMode.Twist)
+            previousSelected.SendMessage("TwistEnd", SendMessageOptions.DontRequireReceiver);
     }
 }

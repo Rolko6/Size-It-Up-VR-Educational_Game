@@ -10,19 +10,25 @@
         "dependencies": [
           {
             "name": "AnimationClip",
-            "scenes": [],
+            "scenes": [
+              "Assets/Scenes/Testing.unity"
+            ],
             "dependencyType": 0,
             "icon": null
           },
           {
             "name": "Animator",
-            "scenes": [],
+            "scenes": [
+              "Assets/Scenes/Testing.unity"
+            ],
             "dependencyType": 0,
             "icon": null
           },
           {
             "name": "AnimatorController",
-            "scenes": [],
+            "scenes": [
+              "Assets/Scenes/Testing.unity"
+            ],
             "dependencyType": 1,
             "icon": null
           },
@@ -69,7 +75,7 @@
           {
             "name": "AudioBehaviour",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity",
+              "Assets/Scenes/Testing.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_xdpi.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_ydpi.unity"
             ],
@@ -85,7 +91,7 @@
           {
             "name": "AudioListener",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity",
+              "Assets/Scenes/Testing.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_xdpi.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_ydpi.unity"
             ],
@@ -158,7 +164,7 @@
           {
             "name": "Camera",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity",
+              "Assets/Scenes/Testing.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_xdpi.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_ydpi.unity"
             ],
@@ -180,6 +186,7 @@
           {
             "name": "Cubemap",
             "scenes": [
+              "Assets/Scenes/Testing.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_xdpi.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_ydpi.unity"
             ],
@@ -201,7 +208,7 @@
           {
             "name": "EditorExtension",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity",
+              "Assets/Scenes/Testing.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_xdpi.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_ydpi.unity"
             ],
@@ -211,7 +218,7 @@
           {
             "name": "FlareLayer",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity"
+              "Assets/Scenes/Testing.unity"
             ],
             "dependencyType": 0,
             "icon": null
@@ -225,7 +232,7 @@
           {
             "name": "GameObject",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity",
+              "Assets/Scenes/Testing.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_xdpi.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_ydpi.unity"
             ],
@@ -259,7 +266,7 @@
           {
             "name": "LevelGameManager",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity",
+              "Assets/Scenes/Testing.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_xdpi.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_ydpi.unity"
             ],
@@ -269,7 +276,7 @@
           {
             "name": "Light",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity",
+              "Assets/Scenes/Testing.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_xdpi.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_ydpi.unity"
             ],
@@ -290,16 +297,14 @@
           },
           {
             "name": "LightingSettings",
-            "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity"
-            ],
+            "scenes": [],
             "dependencyType": 0,
             "icon": null
           },
           {
             "name": "LightmapSettings",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity",
+              "Assets/Scenes/Testing.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_xdpi.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_ydpi.unity"
             ],
@@ -315,7 +320,7 @@
           {
             "name": "Material",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity",
+              "Assets/Scenes/Testing.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_xdpi.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_ydpi.unity"
             ],
@@ -325,7 +330,7 @@
           {
             "name": "Mesh",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity"
+              "Assets/Scenes/Testing.unity"
             ],
             "dependencyType": 0,
             "icon": null
@@ -333,7 +338,7 @@
           {
             "name": "MeshFilter",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity"
+              "Assets/Scenes/Testing.unity"
             ],
             "dependencyType": 0,
             "icon": null
@@ -341,7 +346,7 @@
           {
             "name": "MeshRenderer",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity"
+              "Assets/Scenes/Testing.unity"
             ],
             "dependencyType": 0,
             "icon": null
@@ -349,7 +354,7 @@
           {
             "name": "MonoBehaviour",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity",
+              "Assets/Scenes/Testing.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_xdpi.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_ydpi.unity"
             ],
@@ -365,7 +370,7 @@
           {
             "name": "MonoScript",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity",
+              "Assets/Scenes/Testing.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_xdpi.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_ydpi.unity"
             ],
@@ -375,7 +380,7 @@
           {
             "name": "NamedObject",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity",
+              "Assets/Scenes/Testing.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_xdpi.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_ydpi.unity"
             ],
@@ -415,7 +420,7 @@
           {
             "name": "RectTransform",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity",
+              "Assets/Scenes/Testing.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_xdpi.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_ydpi.unity"
             ],
@@ -431,7 +436,7 @@
           {
             "name": "RenderSettings",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity",
+              "Assets/Scenes/Testing.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_xdpi.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_ydpi.unity"
             ],
@@ -465,7 +470,7 @@
           {
             "name": "Shader",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity",
+              "Assets/Scenes/Testing.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_xdpi.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_ydpi.unity"
             ],
@@ -476,6 +481,14 @@
             "name": "ShaderNameRegistry",
             "scenes": [],
             "dependencyType": 1,
+            "icon": null
+          },
+          {
+            "name": "SkinnedMeshRenderer",
+            "scenes": [
+              "Assets/Scenes/Testing.unity"
+            ],
+            "dependencyType": 0,
             "icon": null
           },
           {
@@ -1079,22 +1092,38 @@
         "dependencies": [
           {
             "name": "BoxCollider",
-            "scenes": [],
-            "dependencyType": 0,
-            "icon": null
-          },
-          {
-            "name": "Collider",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity"
+              "Assets/Scenes/Testing.unity"
             ],
             "dependencyType": 0,
             "icon": null
           },
           {
+            "name": "CapsuleCollider",
+            "scenes": [
+              "Assets/Scenes/Testing.unity"
+            ],
+            "dependencyType": 0,
+            "icon": null
+          },
+          {
+            "name": "CharacterController",
+            "scenes": [
+              "Assets/Scenes/Testing.unity"
+            ],
+            "dependencyType": 0,
+            "icon": null
+          },
+          {
+            "name": "Collider",
+            "scenes": [],
+            "dependencyType": 1,
+            "icon": null
+          },
+          {
             "name": "MeshCollider",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity"
+              "Assets/Scenes/Testing.unity"
             ],
             "dependencyType": 0,
             "icon": null
@@ -1108,14 +1137,6 @@
           {
             "name": "Rigidbody",
             "scenes": [],
-            "dependencyType": 0,
-            "icon": null
-          },
-          {
-            "name": "SphereCollider",
-            "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity"
-            ],
             "dependencyType": 0,
             "icon": null
           },
@@ -1570,7 +1591,7 @@
           {
             "name": "Font",
             "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity",
+              "Assets/Scenes/Testing.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_xdpi.unity",
               "Packages/com.vrsystems.cardboard-calibration/Runtime/Ruler/Ruler_Scene_ydpi.unity"
             ],
@@ -1579,9 +1600,7 @@
           },
           {
             "name": "TextMesh",
-            "scenes": [
-              "Assets/Samples/Cardboard XR Plugin (DPI Calibration Fork)/1.32.0-dpi.1/Hello Cardboard/Scenes/HelloCardboard.unity"
-            ],
+            "scenes": [],
             "dependencyType": 0,
             "icon": null
           },

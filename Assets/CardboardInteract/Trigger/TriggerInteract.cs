@@ -34,6 +34,9 @@ public class TriggerInteract : MonoBehaviour
     // This prevents a single continuous press from triggering interactions in both global space and object space when the user's gaze moves.
     private bool pressBeganInGlobalSpace;
 
+    // Head pitch in degrees (+ looking up, - looking down), used by Hold objects that need a
+    // continuous value while held (e.g. resizing by tilting the head), not just a single Interact() fire.
+    float HeadPitch => Mathf.Asin(Mathf.Clamp(transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
 
     void Start()
     {
@@ -110,34 +113,43 @@ public class TriggerInteract : MonoBehaviour
                 longPress = false;
                 objectHoldTimer = minObjectHoldTime;
                 pressBeganInGlobalSpace = false;
+                CameraInteract.selected.SendMessage("InteractHoldStart", HeadPitch, SendMessageOptions.DontRequireReceiver);
             }
-            
-            if (Touchscreen.current.primaryTouch.press.isPressed && longPress == false && pressBeganInGlobalSpace == false)
+
+            if (Touchscreen.current.primaryTouch.press.isPressed && pressBeganInGlobalSpace == false)
             {
-                // set visuals on only after trigger is held down
-                holdCircle.SetActive(true);
+                // Continuous value while held (e.g. resize-by-head-tilt). Fires every frame,
+                // independent of the long-press timer below, for as long as the trigger is down.
+                CameraInteract.selected.SendMessage("InteractHoldUpdate", HeadPitch, SendMessageOptions.DontRequireReceiver);
 
-                if (objectHoldTimer > 0f)
+                if (longPress == false)
                 {
-                    objectHoldTimer = objectHoldTimer - Time.deltaTime;
-                    // Animate hold
-                    HoldCircleAnimation();
-                }
-                else
-                {
-                    longPress = true;
+                    // set visuals on only after trigger is held down
+                    holdCircle.SetActive(true);
 
-                    // Turn off hold visual
-                    holdCircle.SetActive(false);
+                    if (objectHoldTimer > 0f)
+                    {
+                        objectHoldTimer = objectHoldTimer - Time.deltaTime;
+                        // Animate hold
+                        HoldCircleAnimation();
+                    }
+                    else
+                    {
+                        longPress = true;
 
-                    CameraInteract.selected.SendMessage("Interact");
+                        // Turn off hold visual
+                        holdCircle.SetActive(false);
+
+                        CameraInteract.selected.SendMessage("Interact");
+                    }
                 }
             }
 
-            if (Touchscreen.current.primaryTouch.press.wasReleasedThisFrame && longPress == false && pressBeganInGlobalSpace == false)
+            if (Touchscreen.current.primaryTouch.press.wasReleasedThisFrame && pressBeganInGlobalSpace == false)
             {
                 // Turn off hold visual
                 holdCircle.SetActive(false);
+                CameraInteract.selected.SendMessage("InteractHoldEnd", SendMessageOptions.DontRequireReceiver);
             }
         }
 
