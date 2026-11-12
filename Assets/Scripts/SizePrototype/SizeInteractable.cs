@@ -43,6 +43,8 @@ public class SizeInteractable : Interactive
     public float maxDoublingsPerSecond = 0.8f;
     [Tooltip("Flip this if tilting right shrinks instead of grows on your device.")]
     public bool invertDirection = true;
+    [Tooltip("When off, head tilts don't resize (e.g. while the rules screen is open).")]
+    public bool inputEnabled = true;
 
     [Header("Setup")]
     [Tooltip("Disable walking/gravity scripts (e.g. the animal CreatureMover) so they can't fight the resize and make the model bob up and down.")]
@@ -134,8 +136,8 @@ public class SizeInteractable : Interactive
 
     void EnsureGazeCollider()
     {
-        foreach (Collider c in GetComponentsInChildren<Collider>())
-            if (c.enabled) return;
+        // Any collider counts, even a disabled one (the menu switches them off while open).
+        if (GetComponentsInChildren<Collider>(true).Length > 0) return;
 
         // Box in the object's own space, so it scales and turns with the model.
         if (!ModelMeasure.TryGetBounds(gameObject, transform.worldToLocalMatrix, out Bounds local)) return;
@@ -171,7 +173,7 @@ public class SizeInteractable : Interactive
 
     void TwistUpdate(float rollDegrees)
     {
-        if (Revealed) return;
+        if (Revealed || !inputEnabled) return;
 
         float magnitude = Mathf.Clamp01((Mathf.Abs(rollDegrees) - deadzoneDegrees) / (fullTiltDegrees - deadzoneDegrees));
         if (magnitude <= 0f) return;
@@ -218,14 +220,15 @@ public class SizeInteractable : Interactive
         Ghost = CreateGhost();
     }
 
-    // Undo a reveal (if any) and put the object back to the size it started the round at,
-    // so the player can try again. Used by the Restart button.
+    // Starts a fresh round: removes the ghost (if any) and gives the object a new random
+    // wrong size. Used by the Restart button.
     public void ResetGuess()
     {
         if (Ghost != null) Destroy(Ghost);
         Ghost = null;
         Revealed = false;
-        SetSize(StartSize > 0f ? StartSize : PickStartSize());
+        SetSize(PickStartSize());
+        StartSize = CurrentSize;
     }
 
     static Material fallbackGhostMaterial;
