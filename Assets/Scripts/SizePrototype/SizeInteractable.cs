@@ -81,6 +81,10 @@ public class SizeInteractable : Interactive
             if (mover != null) mover.enabled = false;
             var input = GetComponent<ithappy.Animals_FREE.MovePlayerInput>();
             if (input != null) input.enabled = false;
+            // Nothing walks any more, so no step offset is needed - and Unity logs an error
+            // when it is bigger than the scaled controller (a shrunk dog, or its ghost copy).
+            var controller = GetComponent<CharacterController>();
+            if (controller != null) controller.stepOffset = 0f;
         }
     }
 

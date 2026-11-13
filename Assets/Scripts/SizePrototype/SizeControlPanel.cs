@@ -7,14 +7,19 @@ using UnityEngine;
 //                  (the scoring lives in ConfirmButton).
 //   Restart      - starts a fresh round: hides the result and gives the object a new
 //                  random wrong size.
-// Wire the buttons' onClick to Submit() / Restart() / ShowRules() / StartGame().
+//   Next         - unlocked after Submit: swaps in the next animal from the AnimalSequence.
+// Wire the buttons' onClick to Submit() / Restart() / Next() / ShowRules() / StartGame().
 public class SizeControlPanel : MonoBehaviour
 {
+    [Tooltip("The object being sized. Filled in automatically when an Animal Sequence is set.")]
     public SizeInteractable target;
     [Tooltip("Does the scoring and shows the result card.")]
     public ConfirmButton confirm;
+    [Tooltip("Optional: hands out the animals one after another. When set, the first one is created at start and NEXT moves on.")]
+    public AnimalSequence sequence;
     public UnityEngine.UI.Button submitButton;
     public UnityEngine.UI.Button restartButton;
+    public UnityEngine.UI.Button nextButton;
 
     [Header("Intro / rules screen")]
     [Tooltip("Rules screen shown at the start. Leave empty to start playing right away.")]
@@ -40,6 +45,7 @@ public class SizeControlPanel : MonoBehaviour
 
     void Start()
     {
+        if (sequence != null) SetTarget(sequence.SpawnFirst());
         if (introPanel != null)
         {
             if (showIntroOnStart) ShowRules();
@@ -111,11 +117,34 @@ public class SizeControlPanel : MonoBehaviour
         RefreshButtons();
     }
 
-    // Submit only makes sense before the reveal; after it, Restart is the way forward.
-    // While the rules are open, neither does anything.
+    // Only after the reveal: the player has seen the real size before moving on.
+    public void Next()
+    {
+        if (sequence == null || target == null || !target.Revealed || IntroOpen) return;
+        SetTarget(sequence.SpawnNext());
+        RefreshButtons();
+    }
+
+    // Points the panel and the scoring at a new object and clears the old round's result.
+    void SetTarget(SizeInteractable newTarget)
+    {
+        if (confirm != null && confirm.scoreDisplay != null) confirm.scoreDisplay.Hide();
+        hiddenColliders.Clear(); // they belonged to the previous object
+        target = newTarget;
+        if (confirm != null) confirm.target = newTarget;
+        if (target != null)
+        {
+            target.inputEnabled = !IntroOpen;
+            SetTargetVisible(!IntroOpen);
+        }
+    }
+
+    // Submit only makes sense before the reveal; after it, Restart or Next is the way forward.
+    // While the rules are open, none of them does anything.
     void RefreshButtons()
     {
         if (submitButton != null) submitButton.interactable = target != null && !target.Revealed && !IntroOpen;
         if (restartButton != null) restartButton.interactable = target != null && !IntroOpen;
+        if (nextButton != null) nextButton.interactable = sequence != null && target != null && target.Revealed && !IntroOpen;
     }
 }

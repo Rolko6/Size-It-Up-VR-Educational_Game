@@ -12,7 +12,10 @@ Properties {
     _Color("Color (RGB)", Color) = (1,1,1,1)
 }
 SubShader {
-    Tags {"Queue"="Transparent" "IgnoreProjector"="True" "RenderType"="TransparentCutout"}
+    // Overlay, not Transparent: transparent objects are drawn far-to-near, so a world-space
+    // canvas closer than the reticle (2 m) would be drawn after it and cover it. Overlay is
+    // drawn after all of them, and ZTest Always keeps the reticle on top of everything.
+    Tags {"Queue"="Overlay" "IgnoreProjector"="True" "RenderType"="TransparentCutout"}
     LOD 100
 
     Lighting Off
