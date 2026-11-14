@@ -34,6 +34,17 @@ public class SizeControlPanel : MonoBehaviour
 
     public bool IntroOpen => introPanel != null && introPanel.activeSelf;
 
+    ScoreDisplay Score => confirm != null ? confirm.scoreDisplay : null;
+
+    // Before the reveal: the "submit to see your score" card (or nothing, if the
+    // ScoreDisplay has showBeforeSubmit off). Hidden while the rules are open.
+    void ShowPendingScore()
+    {
+        if (Score == null) return;
+        if (target != null && !target.Revealed && !IntroOpen) Score.ShowPending(target);
+        else if (target == null || !target.Revealed) Score.Hide();
+    }
+
     // MENU button: open the in-scene intro panel if there is one, otherwise go back to the
     // main menu scene (the round starts over when the player returns).
     public void OpenMainMenu()
@@ -59,6 +70,7 @@ public class SizeControlPanel : MonoBehaviour
         if (introPanel != null) introPanel.SetActive(true);
         if (target != null) target.inputEnabled = false;
         SetTargetVisible(false);
+        ShowPendingScore();
         RefreshButtons();
     }
 
@@ -67,6 +79,7 @@ public class SizeControlPanel : MonoBehaviour
         if (introPanel != null) introPanel.SetActive(false);
         if (target != null) target.inputEnabled = true;
         SetTargetVisible(true);
+        ShowPendingScore();
         RefreshButtons();
     }
 
@@ -113,7 +126,7 @@ public class SizeControlPanel : MonoBehaviour
     {
         if (target == null || IntroOpen) return;
         target.ResetGuess();
-        if (confirm != null && confirm.scoreDisplay != null) confirm.scoreDisplay.Hide();
+        ShowPendingScore();
         RefreshButtons();
     }
 
@@ -137,6 +150,7 @@ public class SizeControlPanel : MonoBehaviour
             target.inputEnabled = !IntroOpen;
             SetTargetVisible(!IntroOpen);
         }
+        ShowPendingScore();
     }
 
     // Submit only makes sense before the reveal; after it, Restart or Next is the way forward.

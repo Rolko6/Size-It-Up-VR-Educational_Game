@@ -4,12 +4,18 @@ using TMPro;
 // Floating result card shown after the player confirms a guess: their guessed height, the
 // real height, how far off they were, and 0-3 stars. It places itself just above the
 // taller of (guessed object, real-size ghost) and turns to face the player.
-// The stars are simple generated meshes, because the default TMP font has no star glyph.
+// The stars are simple generated meshes, because the default TMP font has no star glyph -
+// or, on a world-space Canvas card, UI Images (starImages) that are just tinted on/off.
 public class ScoreDisplay : MonoBehaviour
 {
-    public TextMeshPro text;
+    [Tooltip("3D TextMeshPro or Canvas TextMeshProUGUI.")]
+    public TMP_Text text;
+    [Tooltip("Optional: UI star Images on a Canvas card. When set, these are tinted instead of building mesh stars.")]
+    public UnityEngine.UI.Image[] starImages;
     [Tooltip("Unlit material the stars are made from (tinted on/off). Referenced here so it ships in builds.")]
     public Material starMaterial;
+    [Tooltip("The player's head camera the card turns to face. Leave empty to use Camera.main, then any active camera.")]
+    public Transform viewer;
     [Tooltip("Gap (m) between the top of the taller model and the bottom of the card.")]
     public float heightAboveModel = 0.25f;
     public float starSize = 0.12f;
@@ -17,20 +23,58 @@ public class ScoreDisplay : MonoBehaviour
     public Color starOnColor = new Color(1f, 0.82f, 0.1f);
     public Color starOffColor = new Color(0.35f, 0.35f, 0.4f);
 
+    [Header("Before submit")]
+    [Tooltip("Show the card before SUBMIT too, with grey stars and the message below, following the top of the animal while it is resized.")]
+    public bool showBeforeSubmit = false;
+    [TextArea(2, 4)]
+    public string pendingMessage = "<b>How tall is it really?</b>\nResize it, then SUBMIT\nto see your score.";
+
     readonly GameObject[] stars = new GameObject[3];
     Material starOn, starOff;
     bool showing;
+    SizeInteractable following; // set while the "before submit" card tracks the animal
+
+    bool UseUIStars => starImages != null && starImages.Length > 0;
 
     void Awake()
     {
-        if (stars[0] == null) BuildStars();
+        if (!UseUIStars && stars[0] == null) BuildStars();
         if (!showing) gameObject.SetActive(false);
+    }
+
+    // Before SUBMIT: grey stars + pendingMessage, kept above the animal while it is resized.
+    // Hides the card instead when showBeforeSubmit is off (the old behaviour).
+    public void ShowPending(SizeInteractable target)
+    {
+        if (!showBeforeSubmit || target == null) { Hide(); return; }
+        showing = true;
+        following = target;
+        if (!UseUIStars && stars[0] == null) BuildStars();
+        gameObject.SetActive(true);
+
+        if (text != null) text.text = pendingMessage;
+        SetStars(0);
+        FollowTarget();
+    }
+
+    void LateUpdate()
+    {
+        FollowTarget();
+    }
+
+    // Only once the animal's own Start has run (StartSize set): reading its size earlier
+    // would make it measure itself before its idle pose is applied.
+    void FollowTarget()
+    {
+        if (following != null && following.StartSize > 0f)
+            PlaceAbove(following.transform.position, following.floorY + following.CurrentSize);
     }
 
     public void Show(float guessMeters, float realMeters, int starCount, Vector3 anchor, float modelTopY)
     {
         showing = true;
-        if (stars[0] == null) BuildStars();
+        following = null;
+        if (!UseUIStars && stars[0] == null) BuildStars();
         gameObject.SetActive(true);
 
         float diffPercent = (guessMeters / realMeters - 1f) * 100f;
@@ -44,24 +88,59 @@ public class ScoreDisplay : MonoBehaviour
                 $"<size=80%>{(diffPercent >= 0 ? "+" : "")}{diffPercent:0}% {(diffPercent >= 0 ? "too big" : "too small")}</size>";
         }
 
-        for (int i = 0; i < stars.Length; i++)
-            stars[i].GetComponent<MeshRenderer>().sharedMaterial = i < starCount ? starOn : starOff;
+        SetStars(starCount);
+        PlaceAbove(anchor, modelTopY);
+    }
 
-        // Hover above the taller model, turned to face the player (yaw only, stays upright).
+    void SetStars(int starCount)
+    {
+        if (UseUIStars)
+        {
+            for (int i = 0; i < starImages.Length; i++)
+                if (starImages[i] != null) starImages[i].color = i < starCount ? starOnColor : starOffColor;
+        }
+        else
+        {
+            for (int i = 0; i < stars.Length; i++)
+                stars[i].GetComponent<MeshRenderer>().sharedMaterial = i < starCount ? starOn : starOff;
+        }
+    }
+
+    // Hover above the model, turned to face the player (yaw only, stays upright).
+    void PlaceAbove(Vector3 anchor, float modelTopY)
+    {
         transform.position = new Vector3(anchor.x, modelTopY + heightAboveModel, anchor.z);
-        Camera cam = Camera.main;
+        Transform cam = FindViewer();
         if (cam != null)
         {
-            Vector3 toCam = cam.transform.position - transform.position;
+            Vector3 toCam = cam.position - transform.position;
             toCam.y = 0f;
             if (toCam.sqrMagnitude > 1e-4f)
                 transform.rotation = Quaternion.LookRotation(-toCam.normalized, Vector3.up);
         }
     }
 
+    // On some XR devices Camera.main can come back empty, which left the card unturned
+    // (and so seen from behind). Prefer the assigned viewer, then fall back.
+    bool warnedNoViewer;
+    Transform FindViewer()
+    {
+        if (viewer != null) return viewer;
+        Camera cam = Camera.main;
+        if (cam == null) cam = FindAnyObjectByType<Camera>();
+        if (cam != null) return cam.transform;
+        if (!warnedNoViewer)
+        {
+            warnedNoViewer = true;
+            Debug.LogWarning("ScoreDisplay: no camera found to face, the card keeps its scene rotation.", this);
+        }
+        return null;
+    }
+
     public void Hide()
     {
         showing = false;
+        following = null;
         gameObject.SetActive(false);
     }
 

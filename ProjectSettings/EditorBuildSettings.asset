@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/Scenes/MainMenu.unity
     guid: bc44d38b0636ad441b88c8e9ccece90a
   - enabled: 1
+    path: Assets/Scenes/Forest.unity
+    guid: 09ab0ec76143ca440b0e5312b88f78be
+  - enabled: 0
     path: Assets/Scenes/Testing.unity
     guid: b738d3366e56dd54abce2e342ce6d10e
   - enabled: 0
