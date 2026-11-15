@@ -6,7 +6,8 @@ using UnityEditor;
 // The one script every guessable object needs (horse, cube, any future animal or prop).
 // Add it to the model's root, set "Real Size Meters" - that's it. On Start it:
 //   - measures the model in the pose the player sees (idle animation, not the editor
-//     pose), so "size" always means the height of its 3D box: floor to top of head/ears,
+//     pose), so "size" means a side of its 3D box: by default the height (floor to top
+//     of head/ears), or the length / width for animals measured that way (Measure),
 //   - gives it a random starting size that is clearly wrong (and within min/max), so the
 //     player really has to resize it,
 //   - keeps its lowest point on the floor whatever its size,
@@ -17,11 +18,21 @@ using UnityEditor;
 // On confirm (ConfirmButton) it shows a translucent ghost at the real size on the same spot.
 public class SizeInteractable : Interactive
 {
-    [Tooltip("Real height of this thing in meters: floor to the very top (for animals: top of the head/ears, head held up as in the idle animation).")]
+    // Which side of the model's 3D box is "the size" the player guesses.
+    //   Height - floor to the very top (land animals).
+    //   Length - nose to tail, along the model's forward (fish, sharks, whales).
+    //   Width  - left to right across the model (e.g. a manta ray's wingspan).
+    public enum MeasureAxis { Height, Length, Width }
+
+    [Tooltip("Name shown to the player (e.g. \"T-Rex\"). Empty = the object's name without \"_Size\".")]
+    public string displayName = "";
+    [Tooltip("What the size means: Height (land animals), Length nose-to-tail (fish, whales) or Width (e.g. manta wingspan). All size fields below are in this measure.")]
+    public MeasureAxis measure = MeasureAxis.Height;
+    [Tooltip("Real size of this thing in meters, in the chosen Measure. For Height: floor to the very top (for animals: top of the head/ears, head held up as in the idle animation).")]
     public float realSizeMeters = 1.3f;
-    [Tooltip("Smallest height (m) the player can shrink it to.")]
+    [Tooltip("Smallest size (m) the player can shrink it to.")]
     public float minSize = 0.05f;
-    [Tooltip("Largest height (m) the player can grow it to. Keep it below the ceiling.")]
+    [Tooltip("Largest size (m) the player can grow it to. Keep it below the ceiling.")]
     public float maxSize = 10f;
     [Tooltip("World Y of the floor this object stands on; its lowest point stays on it while resizing.")]
     public float floorY = 0f;
@@ -54,18 +65,35 @@ public class SizeInteractable : Interactive
     [Tooltip("Material for the translucent real-size ghost shown after OK (SizeItUp/Ghost shader). Filled in automatically when the component is added.")]
     public Material ghostMaterial;
 
-    // Measured once, per unit of localScale: model height, and the lowest point's offset
-    // from the pivot along Y (negative = below pivot; -0.5 for a centered cube, ~0 for an
-    // animal whose pivot is at its feet).
+    // Measured once, per unit of localScale: the guessed size (in the chosen measure), the
+    // model's height, and the lowest point's offset from the pivot along Y (negative = below
+    // pivot; -0.5 for a centered cube, ~0 for an animal whose pivot is at its feet).
+    float sizePerScale = 1f;
     float heightPerScale = 1f;
     float bottomOffsetPerScale = -0.5f;
     bool measured;
 
     public float CurrentSize
     {
-        get { EnsureMeasured(); return transform.localScale.y * heightPerScale; }
+        get { EnsureMeasured(); return transform.localScale.y * sizePerScale; }
     }
+
+    // Height (floor to top, m) of the model at its current size / at a given size. Same as
+    // the size when measuring Height; used to place things above the model and to frame it.
+    public float CurrentHeight => HeightForSize(CurrentSize);
+    public float HeightForSize(float sizeMeters) { EnsureMeasured(); return sizeMeters / sizePerScale * heightPerScale; }
     public float StartSize { get; private set; }
+
+    public string DisplayName
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(displayName)) return displayName.Trim();
+            string n = name.Replace("(Clone)", "").Trim();
+            if (n.EndsWith("_Size")) n = n.Substring(0, n.Length - "_Size".Length);
+            return n.Replace('_', ' ');
+        }
+    }
     public bool Revealed { get; private set; }
     public GameObject Ghost { get; private set; }
 
@@ -113,6 +141,20 @@ public class SizeInteractable : Interactive
         float pivotY = transform.position.y;
         heightPerScale = Mathf.Max((maxY - minY) / scaleY, 1e-4f);
         bottomOffsetPerScale = (minY - pivotY) / scaleY;
+        sizePerScale = heightPerScale;
+
+        // Length / width: the box in the model's own yaw (so they follow the model when it
+        // is turned), x = across, z = along its forward.
+        if (measure != MeasureAxis.Height)
+        {
+            Quaternion yaw = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+            Matrix4x4 frame = Matrix4x4.TRS(transform.position, yaw, Vector3.one).inverse;
+            if (ModelMeasure.TryGetBounds(gameObject, frame, out Bounds local))
+            {
+                float extent = measure == MeasureAxis.Length ? local.size.z : local.size.x;
+                sizePerScale = Mathf.Max(extent / scaleY, 1e-4f);
+            }
+        }
     }
 
     bool TryGetVisualYRange(out float minY, out float maxY)
@@ -188,12 +230,12 @@ public class SizeInteractable : Interactive
         SetSize(CurrentSize * Mathf.Pow(2f, doublings));
     }
 
-    // Sets the object's height in meters, keeping its lowest point on floorY.
+    // Sets the object's size in meters (in the chosen measure), keeping its lowest point on floorY.
     public void SetSize(float size)
     {
         EnsureMeasured();
         size = Mathf.Clamp(size, minSize, maxSize);
-        float scale = size / heightPerScale;
+        float scale = size / sizePerScale;
 
         transform.localScale = Vector3.one * scale;
         Vector3 pos = transform.position;
@@ -204,9 +246,9 @@ public class SizeInteractable : Interactive
         Physics.SyncTransforms();
     }
 
-    // localScale that gives this object the given height, and the pivot Y that keeps its
+    // localScale that gives this object the given size, and the pivot Y that keeps its
     // lowest point on floorY at that scale.
-    public float ScaleForSize(float sizeMeters) { EnsureMeasured(); return sizeMeters / heightPerScale; }
+    public float ScaleForSize(float sizeMeters) { EnsureMeasured(); return sizeMeters / sizePerScale; }
     public float PivotYForScale(float scale) { EnsureMeasured(); return floorY - bottomOffsetPerScale * scale; }
     // Height of the pivot above the object's lowest point, for a given scale (used to stand
     // copies of this object on other surfaces, e.g. trophy pedestals).
@@ -272,8 +314,8 @@ public class SizeInteractable : Interactive
         }
 
         // Keep the ghost's animation in step with the original so they overlap nicely.
-        Animator src = GetComponent<Animator>();
-        Animator dst = ghost.GetComponent<Animator>();
+        Animator src = GetComponentInChildren<Animator>();
+        Animator dst = ghost.GetComponentInChildren<Animator>();
         if (src != null && dst != null && src.isActiveAndEnabled && src.runtimeAnimatorController != null)
         {
             AnimatorStateInfo state = src.GetCurrentAnimatorStateInfo(0);

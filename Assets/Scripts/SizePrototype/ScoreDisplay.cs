@@ -1,9 +1,11 @@
 using UnityEngine;
 using TMPro;
 
-// Floating result card shown after the player confirms a guess: their guessed height, the
-// real height, how far off they were, and 0-3 stars. It places itself just above the
-// taller of (guessed object, real-size ghost) and turns to face the player.
+// Floating result card shown after the player confirms a guess: the animal's name, their
+// guessed height, the real height, how far off they were, and 0-3 stars. With "Follow
+// Model" on it places itself just above the taller of (guessed object, real-size ghost)
+// and turns to face the player; with it off it stays where it was placed in the scene
+// (e.g. next to the control panel, so it is in view even for huge animals).
 // The stars are simple generated meshes, because the default TMP font has no star glyph -
 // or, on a world-space Canvas card, UI Images (starImages) that are just tinted on/off.
 public class ScoreDisplay : MonoBehaviour
@@ -16,8 +18,12 @@ public class ScoreDisplay : MonoBehaviour
     public Material starMaterial;
     [Tooltip("The player's head camera the card turns to face. Leave empty to use Camera.main, then any active camera.")]
     public Transform viewer;
-    [Tooltip("Gap (m) between the top of the taller model and the bottom of the card.")]
+    [Tooltip("On: the card floats above the animal. Off: it stays where it is placed in the scene (keeps its position and rotation).")]
+    public bool followModel = true;
+    [Tooltip("Gap (m) between the top of the taller model and the bottom of the card (only with Follow Model).")]
     public float heightAboveModel = 0.25f;
+    [Tooltip("Show the animal's name as the card's title.")]
+    public bool showName = true;
     public float starSize = 0.12f;
     public float starSpacing = 0.3f;
     public Color starOnColor = new Color(1f, 0.82f, 0.1f);
@@ -52,9 +58,15 @@ public class ScoreDisplay : MonoBehaviour
         if (!UseUIStars && stars[0] == null) BuildStars();
         gameObject.SetActive(true);
 
-        if (text != null) text.text = pendingMessage;
+        if (text != null) text.text = Title(target.DisplayName) + pendingMessage;
         SetStars(0);
         FollowTarget();
+    }
+
+    string Title(string animalName)
+    {
+        if (!showName || string.IsNullOrEmpty(animalName)) return "";
+        return $"<size=120%><b><color=#FFD84D>{animalName.ToUpperInvariant()}</color></b></size>\n";
     }
 
     void LateUpdate()
@@ -66,11 +78,11 @@ public class ScoreDisplay : MonoBehaviour
     // would make it measure itself before its idle pose is applied.
     void FollowTarget()
     {
-        if (following != null && following.StartSize > 0f)
-            PlaceAbove(following.transform.position, following.floorY + following.CurrentSize);
+        if (followModel && following != null && following.StartSize > 0f)
+            PlaceAbove(following.transform.position, following.floorY + following.CurrentHeight);
     }
 
-    public void Show(float guessMeters, float realMeters, int starCount, Vector3 anchor, float modelTopY)
+    public void Show(float guessMeters, float realMeters, int starCount, Vector3 anchor, float modelTopY, string animalName = null)
     {
         showing = true;
         following = null;
@@ -82,6 +94,7 @@ public class ScoreDisplay : MonoBehaviour
         if (text != null)
         {
             text.text =
+                Title(animalName) +
                 $"<b>{verdict}</b>\n" +
                 $"Your guess: <b>{guessMeters:0.00} m</b>\n" +
                 $"Real size: <b><color=#8CCBFF>{realMeters:0.00} m</color></b>\n" +
@@ -89,7 +102,7 @@ public class ScoreDisplay : MonoBehaviour
         }
 
         SetStars(starCount);
-        PlaceAbove(anchor, modelTopY);
+        if (followModel) PlaceAbove(anchor, modelTopY);
     }
 
     void SetStars(int starCount)

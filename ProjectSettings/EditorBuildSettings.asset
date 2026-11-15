@@ -17,6 +17,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Forest.unity
     guid: 09ab0ec76143ca440b0e5312b88f78be
+  - enabled: 1
+    path: Assets/Scenes/Jungle.unity
+    guid: 4b7dfb00a411aaf49a04b5d3a7110236
+  - enabled: 1
+    path: Assets/Scenes/UnderWater.unity
+    guid: bcbd25d35182c8c4cae438b86f0d0ed4
+  - enabled: 0
+    path: Assets/Scenes/TeleportTest.unity
+    guid: 25e25fff0ad7d274184af517c263be01
   - enabled: 0
     path: Assets/Scenes/Testing.unity
     guid: b738d3366e56dd54abce2e342ce6d10e

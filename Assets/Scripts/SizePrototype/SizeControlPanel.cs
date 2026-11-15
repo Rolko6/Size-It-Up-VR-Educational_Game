@@ -7,7 +7,9 @@ using UnityEngine;
 //                  (the scoring lives in ConfirmButton).
 //   Restart      - starts a fresh round: hides the result and gives the object a new
 //                  random wrong size.
-//   Next         - unlocked after Submit: swaps in the next animal from the AnimalSequence.
+//   Next         - unlocked after Submit: swaps in the next animal from the AnimalSequence
+//                  (behind a quick fade, moving the player back for big animals when a
+//                  ViewpointPlacer is set).
 // Wire the buttons' onClick to Submit() / Restart() / Next() / ShowRules() / StartGame().
 public class SizeControlPanel : MonoBehaviour
 {
@@ -20,6 +22,12 @@ public class SizeControlPanel : MonoBehaviour
     public UnityEngine.UI.Button submitButton;
     public UnityEngine.UI.Button restartButton;
     public UnityEngine.UI.Button nextButton;
+
+    [Header("Viewpoint")]
+    [Tooltip("Optional: moves the player (with this panel and the score card) back for big animals so the whole animal is in view.")]
+    public ViewpointPlacer viewpoint;
+    [Tooltip("Optional: fades the view to black while the next animal appears and the player is moved.")]
+    public ScreenFader fader;
 
     [Header("Intro / rules screen")]
     [Tooltip("Rules screen shown at the start. Leave empty to start playing right away.")]
@@ -62,6 +70,41 @@ public class SizeControlPanel : MonoBehaviour
             if (showIntroOnStart) ShowRules();
             else StartGame();
         }
+        RefreshButtons();
+        if (viewpoint != null && target != null) StartCoroutine(PlaceFirst());
+    }
+
+    // True while the view is faded out and the next animal is being set up.
+    bool switching;
+    public bool IsSwitching => switching;
+
+    // The first animal: start black, wait one frame so the animal has measured itself,
+    // put the player at the right distance, then fade in.
+    System.Collections.IEnumerator PlaceFirst()
+    {
+        switching = true;
+        RefreshButtons();
+        if (fader != null) fader.SetBlack();
+        yield return null;
+        if (target != null) viewpoint.PlaceFor(target);
+        if (fader != null) yield return fader.FadeIn();
+        switching = false;
+        RefreshButtons();
+    }
+
+    System.Collections.IEnumerator NextRoutine()
+    {
+        switching = true;
+        RefreshButtons();
+        if (fader != null) yield return fader.FadeOut();
+        SetTarget(sequence.SpawnNext());
+        if (viewpoint != null && target != null)
+        {
+            yield return null; // the new animal's Start measures it
+            viewpoint.PlaceFor(target);
+        }
+        if (fader != null) yield return fader.FadeIn();
+        switching = false;
         RefreshButtons();
     }
 
@@ -109,7 +152,7 @@ public class SizeControlPanel : MonoBehaviour
 
     public void Submit()
     {
-        if (target == null || target.Revealed || IntroOpen) return;
+        if (target == null || target.Revealed || IntroOpen || switching) return;
         if (confirm != null)
         {
             if (confirm.target == null) confirm.target = target;
@@ -124,7 +167,7 @@ public class SizeControlPanel : MonoBehaviour
 
     public void Restart()
     {
-        if (target == null || IntroOpen) return;
+        if (target == null || IntroOpen || switching) return;
         target.ResetGuess();
         ShowPendingScore();
         RefreshButtons();
@@ -133,7 +176,8 @@ public class SizeControlPanel : MonoBehaviour
     // Only after the reveal: the player has seen the real size before moving on.
     public void Next()
     {
-        if (sequence == null || target == null || !target.Revealed || IntroOpen) return;
+        if (sequence == null || target == null || !target.Revealed || IntroOpen || switching) return;
+        if (viewpoint != null || fader != null) { StartCoroutine(NextRoutine()); return; }
         SetTarget(sequence.SpawnNext());
         RefreshButtons();
     }
@@ -157,8 +201,8 @@ public class SizeControlPanel : MonoBehaviour
     // While the rules are open, none of them does anything.
     void RefreshButtons()
     {
-        if (submitButton != null) submitButton.interactable = target != null && !target.Revealed && !IntroOpen;
-        if (restartButton != null) restartButton.interactable = target != null && !IntroOpen;
-        if (nextButton != null) nextButton.interactable = sequence != null && target != null && target.Revealed && !IntroOpen;
+        if (submitButton != null) submitButton.interactable = target != null && !target.Revealed && !IntroOpen && !switching;
+        if (restartButton != null) restartButton.interactable = target != null && !IntroOpen && !switching;
+        if (nextButton != null) nextButton.interactable = sequence != null && target != null && target.Revealed && !IntroOpen && !switching;
     }
 }

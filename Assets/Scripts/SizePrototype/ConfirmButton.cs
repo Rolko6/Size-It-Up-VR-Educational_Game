@@ -32,8 +32,8 @@ public class ConfirmButton : Interactive
 
         if (scoreDisplay != null)
         {
-            float topY = target.floorY + Mathf.Max(guess, real);
-            scoreDisplay.Show(guess, real, stars, target.transform.position, topY);
+            float topY = target.floorY + target.HeightForSize(Mathf.Max(guess, real));
+            scoreDisplay.Show(guess, real, stars, target.transform.position, topY, target.DisplayName);
         }
         else if (infoText != null)
         {
