@@ -8,7 +8,8 @@ public enum InteractMode
     Dwell,
     Twist,
     Press, //added
-    Hold //added
+    Hold, //added
+    TwistHold // look at it, tilt the head past twistHoldAngle and keep it there until the circle fills
 }
 
 public class CameraInteract : MonoBehaviour
@@ -24,6 +25,15 @@ public class CameraInteract : MonoBehaviour
     [SerializeField] GameObject reticle;
     [SerializeField] Material otherCrosshair;
     [SerializeField] Transform player;
+    [Header("Twist & hold (buttons)")]
+    [Tooltip("Head roll (degrees, either side) needed to start filling the circle.")]
+    [SerializeField] float twistHoldAngle = 15f;
+    [Tooltip("Seconds the tilt must be held until the button fires.")]
+    [SerializeField] float twistHoldTime = 1f;
+    [Tooltip("After a button fired, the head must come back below this roll before another one can fire.")]
+    [SerializeField] float twistHoldResetAngle = 10f;
+    float holdStart = -1f;
+    bool holdArmed = true;
     static CameraInteract instance;
     public static Interactive selected = null;
     static RaycastHit hit;
@@ -67,6 +77,7 @@ public class CameraInteract : MonoBehaviour
                 if(twistMultiplier <= 0)
                     twistMultiplier = defaultTwistMultiplier;
                 timer = Time.time;
+                holdStart = -1f;
                 startAngle = transform.rotation.eulerAngles.z > 180 ? transform.rotation.eulerAngles.z - 360 : transform.rotation.eulerAngles.z;
             }
         }
@@ -88,10 +99,54 @@ public class CameraInteract : MonoBehaviour
             dwellCircle.GetComponent<Renderer>().sharedMaterial.SetFloat("_Cutoff", Mathf.Clamp(1.3f - (Time.time - timer) / dwellTimer * 1.3f, 0.0f, 1.0f));
         }
 
+        // Twist & hold: just looking does nothing. Tilt the head (either side) past
+        // twistHoldAngle and keep it there - the circle fills over twistHoldTime and then the
+        // object fires. Straightening the head early empties the circle. After firing, the
+        // head has to come back level (below twistHoldResetAngle) before anything fires again,
+        // so one tilt can never trigger two buttons in a row.
+        {
+            float roll = transform.rotation.eulerAngles.z;
+            roll = Mathf.Abs(roll > 180 ? roll - 360 : roll);
+            if (roll < twistHoldResetAngle) holdArmed = true;
+
+            bool filling = selected && lastMode == InteractMode.TwistHold && holdArmed && roll >= twistHoldAngle;
+            if (!filling) holdStart = -1f;
+            else
+            {
+                if (holdStart < 0f) holdStart = Time.time;
+                float progress = (Time.time - holdStart) / Mathf.Max(twistHoldTime, 0.01f);
+                if (progress >= 1f)
+                {
+                    selected.SendMessage("Interact");
+                    holdArmed = false;
+                    holdStart = -1f;
+                    filling = false;
+                }
+                else
+                {
+                    dwellCircle.GetComponent<Renderer>().sharedMaterial.SetFloat("_Cutoff", Mathf.Clamp(1.3f - progress * 1.3f, 0.0f, 1.0f));
+                }
+            }
+            if (selected && lastMode == InteractMode.TwistHold) dwellCircle.SetActive(filling);
+        }
+
         dwellCircle.GetComponent<Renderer>().sharedMaterial.SetTextureOffset("_MainTex", Vector2.up * 0.27f);
         dwellCircle.GetComponent<Renderer>().sharedMaterial.SetTextureScale("_MainTex", Vector2.one);
 
-        twistCrosshair.SetActive(selected && lastMode == InteractMode.Twist && twistVisual == 0);
+        twistCrosshair.SetActive(selected && (lastMode == InteractMode.Twist || lastMode == InteractMode.TwistHold) && twistVisual == 0);
+
+        // Twist & hold uses the same twist crosshair, so the player sees the button wants a
+        // head tilt: the cross turns with the head and is fully turned at twistHoldAngle
+        // (when the circle starts filling). Green = ready, red = straighten the head first.
+        if (selected && lastMode == InteractMode.TwistHold)
+        {
+            float signedRoll = transform.rotation.eulerAngles.z;
+            signedRoll = signedRoll > 180 ? signedRoll - 360 : signedRoll;
+            Vector3 crosshairEuler = new Vector3(Mathf.Clamp(signedRoll / Mathf.Max(twistHoldAngle, 1f) * 45f, -45f, 45f), -90, 90);
+            twistCrosshair.transform.GetChild(0).localRotation = Quaternion.Euler(crosshairEuler);
+            otherCrosshair.color = holdArmed ? Color.green : Color.red;
+        }
+
         if(lastMode == InteractMode.Twist)
         {
             Quaternion straightRot = Quaternion.LookRotation(transform.forward, Vector3.left);

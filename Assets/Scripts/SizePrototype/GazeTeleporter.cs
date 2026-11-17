@@ -25,6 +25,8 @@ public class GazeTeleporter : MonoBehaviour
     public Transform[] carry;
     [Tooltip("Optional: teleport is off while its rules screen is open or it is switching animals.")]
     public SizeControlPanel controlPanel;
+    [Tooltip("Objects that block the teleport gaze even without a collider (reference human, control panel, score card). UI canvases use their whole rectangle, other objects the box around their visible model.")]
+    public Transform[] gazeBlockers;
 
     [Header("Rules")]
     [Tooltip("Only surfaces this flat count (1 = perfectly level).")]
@@ -69,24 +71,64 @@ public class GazeTeleporter : MonoBehaviour
 
     // The spot the player is looking at, if it is a valid teleport target. Own raycast that
     // looks through the animal's (invisible, box-shaped) gaze collider, which is much bigger
-    // than the animal itself and would otherwise hide half the floor. Anything else in the
-    // way (rocks, the panel, the reference human) still blocks it.
+    // than the animal itself and would otherwise hide half the floor - but not through the
+    // animal's visible body. Anything else in the way (rocks, the panel buttons) still blocks
+    // it, and so do the gazeBlockers (human, whole panel, score card), which have no collider.
     readonly RaycastHit[] hits = new RaycastHit[32];
     bool TryGetTarget(out Vector3 point)
     {
         point = default;
-        int n = Physics.RaycastNonAlloc(head.position, head.forward, hits, maxDistance + 10f, ~0, QueryTriggerInteraction.Ignore);
+        Ray ray = new Ray(head.position, head.forward);
+        int n = Physics.RaycastNonAlloc(ray, hits, maxDistance + 10f, ~0, QueryTriggerInteraction.Ignore);
         System.Array.Sort(hits, 0, n, HitComparer);
         for (int i = 0; i < n; i++)
         {
             Collider c = hits[i].collider;
-            if (c.GetComponentInParent<SizeInteractable>() != null) continue; // look through the animal
+            SizeInteractable animal = c.GetComponentInParent<SizeInteractable>();
+            if (animal != null)
+            {
+                if (VisualHit(animal.transform, ray, hits[i].distance + 1000f)) return false; // looking at the animal itself
+                continue; // only its gaze box: look through
+            }
             if (c.GetComponent<TeleportArea>() == null || hits[i].normal.y < minUpNormal) return false;
+            if (BlockedByBlockers(ray, hits[i].distance)) return false;
             Vector3 flat = hits[i].point - head.position; flat.y = 0f;
             if (flat.magnitude < minDistance || flat.magnitude > maxDistance) return false;
             if (InsideAnimal(hits[i].point)) return false; // can't stand inside the animal
             point = hits[i].point;
             return true;
+        }
+        return false;
+    }
+
+    bool BlockedByBlockers(Ray ray, float maxDist)
+    {
+        if (gazeBlockers == null) return false;
+        foreach (Transform b in gazeBlockers)
+            if (b != null && b.gameObject.activeInHierarchy && VisualHit(b, ray, maxDist)) return true;
+        return false;
+    }
+
+    // Does the ray hit what the player sees of this object, closer than maxDist?
+    // UI canvas (RectTransform): its whole rectangle. Anything else: the box around each
+    // visible renderer (the animal's body, the human), not its colliders.
+    static readonly Vector3[] corners = new Vector3[4];
+    static bool VisualHit(Transform t, Ray ray, float maxDist)
+    {
+        if (t is RectTransform rt)
+        {
+            rt.GetWorldCorners(corners); // bottom-left, top-left, top-right, bottom-right
+            Vector3 right = corners[3] - corners[0], up = corners[1] - corners[0];
+            var plane = new Plane(Vector3.Cross(up, right).normalized, corners[0]);
+            if (!plane.Raycast(ray, out float d) || d > maxDist) return false;
+            Vector3 local = ray.GetPoint(d) - corners[0];
+            float u = Vector3.Dot(local, right) / right.sqrMagnitude, v = Vector3.Dot(local, up) / up.sqrMagnitude;
+            return u >= 0f && u <= 1f && v >= 0f && v <= 1f;
+        }
+        foreach (Renderer r in t.GetComponentsInChildren<Renderer>())
+        {
+            if (!r.enabled || r.forceRenderingOff) continue;
+            if (r.bounds.IntersectRay(ray, out float d) && d <= maxDist) return true;
         }
         return false;
     }
@@ -197,6 +239,7 @@ public class GazeTeleporter : MonoBehaviour
     {
         if (controlPanel == null || carry == null) return;
         Transform panel = controlPanel.transform;
+        if (System.Array.IndexOf(carry, panel) < 0) return; // static panel: it never moves
         for (int step = 0; step < 60 && PanelBlocked(); step++)
         {
             Vector3 flat = panel.position - head.position; flat.y = 0f;

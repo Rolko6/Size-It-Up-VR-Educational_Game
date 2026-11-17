@@ -13,6 +13,10 @@ public class AnimalSequence : MonoBehaviour
     [Tooltip("Animals in play order (prefabs with SizeInteractable, e.g. Assets/MyPrefabs/Animals).")]
     public List<SizeInteractable> animals = new List<SizeInteractable>();
 
+    [Tooltip("On: every spawned animal stands on Floor Y below (its feet), instead of the floorY saved in its prefab. Use it when this scene's floor is at a different height.")]
+    public bool overrideFloorY = false;
+    public float floorY = 0.6f;
+
     public SizeInteractable Current { get; private set; }
     public int CurrentIndex { get; private set; } = -1;
     public int Count => animals.Count;
@@ -34,6 +38,7 @@ public class AnimalSequence : MonoBehaviour
         CurrentIndex = index;
         Current = Instantiate(animals[index], transform.position, transform.rotation);
         Current.name = animals[index].name;
+        if (overrideFloorY) Current.floorY = floorY; // before its Start places it on the floor
         return Current;
     }
 

@@ -11,9 +11,12 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Button))]
 public class MenuDwellButton : Interactive
 {
+    [Tooltip("On: twist & hold - look at the button, tilt the head and hold it until the circle fills (no accidental presses). Off: the old dwell - just looking at it fires it.")]
+    public bool useTwistHold = false;
+
     void Awake()
     {
-        interactModeOverride = InteractMode.Dwell;
+        interactModeOverride = useTwistHold ? InteractMode.TwistHold : InteractMode.Dwell;
     }
 
     public new void Interact()
