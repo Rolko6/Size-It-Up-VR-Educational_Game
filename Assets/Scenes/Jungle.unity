@@ -1451,8 +1451,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MenuDwellButton
   interactModeOverride: 0
   twistMultiplierOverride: 0
-  dwellTimerOverride: 0
-  useTwistHold: 1
+  dwellTimerOverride: 1.5
+  useTwistHold: 0
   hoverSound: {fileID: 8300000, guid: ee029d85edfb21845bd9bec4a67dec74, type: 3}
   hoverVolume: 1
   clickSound: {fileID: 8300000, guid: fc637b5bf1f74674da40fe7058f03dcd, type: 3}
@@ -7896,6 +7896,21 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!115 &645427182
+MonoScript:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  serializedVersion: 7
+  m_DefaultReferences: {}
+  m_Icon: {fileID: 0}
+  m_Type: 0
+  m_ExecutionOrder: 0
+  m_ClassName: PlayerEyeHeight
+  m_Namespace: 
+  m_AssemblyName: Assembly-CSharp
 --- !u!1 &645857546
 GameObject:
   m_ObjectHideFlags: 0
@@ -12109,8 +12124,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MenuDwellButton
   interactModeOverride: 0
   twistMultiplierOverride: 0
-  dwellTimerOverride: 0
-  useTwistHold: 1
+  dwellTimerOverride: 1.5
+  useTwistHold: 0
   hoverSound: {fileID: 8300000, guid: ee029d85edfb21845bd9bec4a67dec74, type: 3}
   hoverVolume: 1
   clickSound: {fileID: 8300000, guid: fc637b5bf1f74674da40fe7058f03dcd, type: 3}
@@ -15611,8 +15626,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MenuDwellButton
   interactModeOverride: 0
   twistMultiplierOverride: 0
-  dwellTimerOverride: 0
-  useTwistHold: 1
+  dwellTimerOverride: 1.5
+  useTwistHold: 0
   hoverSound: {fileID: 8300000, guid: ee029d85edfb21845bd9bec4a67dec74, type: 3}
   hoverVolume: 1
   clickSound: {fileID: 8300000, guid: fc637b5bf1f74674da40fe7058f03dcd, type: 3}
@@ -18501,6 +18516,7 @@ GameObject:
   - component: {fileID: 1585358872}
   - component: {fileID: 1585358873}
   - component: {fileID: 1585358874}
+  - component: {fileID: 1585358875}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -18581,6 +18597,20 @@ MonoBehaviour:
   dotSize: 0.035
   dotSpacing: 0.14
   ringRadius: 0.28
+--- !u!114 &1585358875
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1585358871}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 645427182}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerEyeHeight
+  head: {fileID: 1495798054}
+  keepAtEyeLevel: []
 --- !u!1001 &1588043004
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -23314,8 +23344,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MenuDwellButton
   interactModeOverride: 0
   twistMultiplierOverride: 0
-  dwellTimerOverride: 0
-  useTwistHold: 1
+  dwellTimerOverride: 1.5
+  useTwistHold: 0
   hoverSound: {fileID: 8300000, guid: ee029d85edfb21845bd9bec4a67dec74, type: 3}
   hoverVolume: 1
   clickSound: {fileID: 8300000, guid: fc637b5bf1f74674da40fe7058f03dcd, type: 3}

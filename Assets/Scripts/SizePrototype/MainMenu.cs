@@ -16,8 +16,12 @@ public class MainMenu : MonoBehaviour
     public SizeControlPanel game;
     public GameObject homePage;
     public GameObject rulesPage;
+    [Tooltip("Optional: second page of the rules (its NEXT/BACK buttons call ShowRules2 / ShowRules).")]
+    public GameObject rulesPage2;
     [Tooltip("Optional: page with one button per level. Each button's On Click calls LoadLevel with the scene name.")]
     public GameObject levelsPage;
+    [Tooltip("Optional: the YOUR HEIGHT page (HeightPanel).")]
+    public GameObject heightPage;
 
     // Whenever the menu opens, start on the home page.
     void OnEnable()
@@ -49,16 +53,28 @@ public class MainMenu : MonoBehaviour
         ShowOnly(rulesPage);
     }
 
+    public void ShowRules2()
+    {
+        ShowOnly(rulesPage2 != null ? rulesPage2 : rulesPage);
+    }
+
     public void ShowHome()
     {
         ShowOnly(homePage);
+    }
+
+    public void ShowHeight()
+    {
+        ShowOnly(heightPage != null ? heightPage : homePage);
     }
 
     void ShowOnly(GameObject page)
     {
         if (homePage != null) homePage.SetActive(page == homePage);
         if (rulesPage != null) rulesPage.SetActive(page == rulesPage);
+        if (rulesPage2 != null) rulesPage2.SetActive(page == rulesPage2);
         if (levelsPage != null) levelsPage.SetActive(page == levelsPage);
+        if (heightPage != null) heightPage.SetActive(page == heightPage);
     }
 
     public void Quit()
