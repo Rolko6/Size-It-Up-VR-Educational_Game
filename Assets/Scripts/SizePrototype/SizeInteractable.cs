@@ -44,6 +44,12 @@ public class SizeInteractable : Interactive
     public float startMinFactor = 1.5f;
     [Tooltip("Start at most this many times bigger or smaller than the real size.")]
     public float startMaxFactor = 4f;
+    // Set by AnimalSequence ("Use Start Size Range"): the start size is picked inside this
+    // range (m) instead, so the animal never starts tiny or huge - still at least
+    // startMinFactor off the real size when the range allows it.
+    [HideInInspector] public bool useStartRange = false;
+    [HideInInspector] public float startRangeMin = 0.5f;
+    [HideInInspector] public float startRangeMax = 2f;
 
     [Header("Twist-to-resize")]
     [Tooltip("Head roll (degrees) below this is ignored, so a level head doesn't drift the size.")]
@@ -64,6 +70,14 @@ public class SizeInteractable : Interactive
     public bool autoGazeCollider = true;
     [Tooltip("Material for the translucent real-size ghost shown after OK (SizeItUp/Ghost shader). Filled in automatically when the component is added.")]
     public Material ghostMaterial;
+
+    [Header("Sound")]
+    [Tooltip("Loops while the player is resizing the object (e.g. a ratchet 'click-click'), stops as soon as the size stops changing. Empty = silent. Usually filled in by the AnimalSequence.")]
+    public AudioClip sizingSound;
+    [Range(0f, 1f)] public float sizingVolume = 0.8f;
+    AudioSource sizingSource;
+    float lastResizeTime = -1f;
+    const float SizingSoundHold = 0.1f; // seconds without a size change before it stops
 
     // Measured once, per unit of localScale: the guessed size (in the chosen measure), the
     // model's height, and the lowest point's offset from the pivot along Y (negative = below
@@ -199,6 +213,7 @@ public class SizeInteractable : Interactive
     // big is as likely as 2x too small), and always inside [minSize, maxSize].
     public float PickStartSize()
     {
+        if (useStartRange) return PickStartSizeInRange();
         float real = Mathf.Clamp(realSizeMeters, minSize, maxSize);
         float lo = Mathf.Log(Mathf.Max(1.01f, startMinFactor), 2f);
         float hi = Mathf.Max(lo, Mathf.Log(Mathf.Max(1.01f, startMaxFactor), 2f));
@@ -217,6 +232,31 @@ public class SizeInteractable : Interactive
         return Mathf.Clamp(real * Mathf.Pow(2f, dir * doublings), minSize, maxSize);
     }
 
+    // A start size inside [startRangeMin, startRangeMax] (and the min/max limits) that is at
+    // least startMinFactor times too big or too small, picked evenly in "doublings". If the
+    // range doesn't allow that much, the end of the range farthest from the real size.
+    float PickStartSizeInRange()
+    {
+        float lo = Mathf.Max(Mathf.Min(startRangeMin, startRangeMax), minSize);
+        float hi = Mathf.Min(Mathf.Max(startRangeMin, startRangeMax), maxSize);
+        if (hi < lo) return Mathf.Clamp(startRangeMin, minSize, maxSize); // limits don't overlap the range
+        float real = Mathf.Max(realSizeMeters, 1e-4f);
+        float f = Mathf.Max(1.01f, startMinFactor);
+
+        float aLo = lo, aHi = Mathf.Min(hi, real / f);  // clearly too small
+        float bLo = Mathf.Max(lo, real * f), bHi = hi;  // clearly too big
+        float la = aHi > aLo ? Mathf.Log(aHi / aLo) : 0f;
+        float lb = bHi > bLo ? Mathf.Log(bHi / bLo) : 0f;
+        if (la + lb > 1e-4f)
+        {
+            float r = Random.value * (la + lb);
+            return r < la ? aLo * Mathf.Exp(r) : bLo * Mathf.Exp(r - la);
+        }
+        if (aHi >= aLo) return aLo;
+        if (bHi >= bLo) return bHi;
+        return Mathf.Abs(Mathf.Log(lo / real)) >= Mathf.Abs(Mathf.Log(hi / real)) ? lo : hi;
+    }
+
     void TwistUpdate(float rollDegrees)
     {
         if (Revealed || !inputEnabled) return;
@@ -227,7 +267,36 @@ public class SizeInteractable : Interactive
         float sign = invertDirection ? -1f : 1f;
         float direction = Mathf.Sign(rollDegrees) * sign;
         float doublings = direction * magnitude * maxDoublingsPerSecond * Time.deltaTime;
+        float before = CurrentSize;
         SetSize(CurrentSize * Mathf.Pow(2f, doublings));
+        if (!Mathf.Approximately(before, CurrentSize)) lastResizeTime = Time.time; // not when stuck at min/max
+    }
+
+    // True while the player is changing the size (and shortly after the last change), e.g.
+    // for the laser gun's beam and sound.
+    public bool IsResizing => lastResizeTime >= 0f && Time.time - lastResizeTime < SizingSoundHold;
+
+    // The sizing sound: loops while the size keeps changing, stops shortly after it stops.
+    void Update()
+    {
+        bool resizing = sizingSound != null && IsResizing;
+        if (resizing)
+        {
+            if (sizingSource == null)
+            {
+                sizingSource = gameObject.AddComponent<AudioSource>();
+                sizingSource.playOnAwake = false;
+                sizingSource.loop = true;
+                sizingSource.spatialBlend = 0f; // 2D
+            }
+            sizingSource.clip = sizingSound;
+            sizingSource.volume = sizingVolume;
+            if (!sizingSource.isPlaying) sizingSource.Play();
+        }
+        else if (sizingSource != null && sizingSource.isPlaying)
+        {
+            sizingSource.Stop();
+        }
     }
 
     // Sets the object's size in meters (in the chosen measure), keeping its lowest point on floorY.
@@ -337,6 +406,11 @@ public class SizeInteractable : Interactive
             col.enabled = false;
         foreach (Rigidbody rb in go.GetComponentsInChildren<Rigidbody>())
             rb.isKinematic = true;
+        foreach (AudioSource a in go.GetComponentsInChildren<AudioSource>())
+        {
+            a.Stop();
+            a.enabled = false; // e.g. the copied sizing sound
+        }
     }
 
     // ---------------------------------------------------------------- editor

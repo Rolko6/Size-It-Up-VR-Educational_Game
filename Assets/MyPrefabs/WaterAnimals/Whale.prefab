@@ -94,12 +94,15 @@ MonoBehaviour:
   displayName: Humpback Whale
   measure: 1
   realSizeMeters: 14
-  minSize: 3
+  minSize: 0.5
   maxSize: 25
   floorY: 1.6
   randomizeStartSize: 1
   startMinFactor: 1.5
   startMaxFactor: 4
+  useStartRange: 0
+  startRangeMin: 0.5
+  startRangeMax: 2
   deadzoneDegrees: 10
   fullTiltDegrees: 40
   maxDoublingsPerSecond: 0.8
@@ -108,6 +111,8 @@ MonoBehaviour:
   freezeLocomotion: 1
   autoGazeCollider: 1
   ghostMaterial: {fileID: 2100000, guid: 46ed0aedb569f5840849f57d023d180b, type: 2}
+  sizingSound: {fileID: 0}
+  sizingVolume: 0.8
 --- !u!114 &4275813636835410150
 MonoBehaviour:
   m_ObjectHideFlags: 0

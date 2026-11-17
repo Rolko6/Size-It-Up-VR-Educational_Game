@@ -291,6 +291,10 @@ MonoBehaviour:
   twistMultiplierOverride: 0
   dwellTimerOverride: 0
   useTwistHold: 1
+  hoverSound: {fileID: 8300000, guid: ee029d85edfb21845bd9bec4a67dec74, type: 3}
+  hoverVolume: 1
+  clickSound: {fileID: 8300000, guid: fc637b5bf1f74674da40fe7058f03dcd, type: 3}
+  clickVolume: 1
 --- !u!1 &45706938
 GameObject:
   m_ObjectHideFlags: 0
@@ -586,6 +590,10 @@ MonoBehaviour:
   twistMultiplierOverride: 0
   dwellTimerOverride: 0
   useTwistHold: 1
+  hoverSound: {fileID: 8300000, guid: ee029d85edfb21845bd9bec4a67dec74, type: 3}
+  hoverVolume: 1
+  clickSound: {fileID: 8300000, guid: fc637b5bf1f74674da40fe7058f03dcd, type: 3}
+  clickVolume: 1
 --- !u!65 &72613257
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1594,6 +1602,10 @@ MonoBehaviour:
   twistMultiplierOverride: 0
   dwellTimerOverride: 0
   useTwistHold: 1
+  hoverSound: {fileID: 8300000, guid: ee029d85edfb21845bd9bec4a67dec74, type: 3}
+  hoverVolume: 1
+  clickSound: {fileID: 8300000, guid: fc637b5bf1f74674da40fe7058f03dcd, type: 3}
+  clickVolume: 1
 --- !u!1 &607584057
 GameObject:
   m_ObjectHideFlags: 0
@@ -1766,6 +1778,10 @@ MonoBehaviour:
   twistMultiplierOverride: 0
   dwellTimerOverride: 0
   useTwistHold: 1
+  hoverSound: {fileID: 8300000, guid: ee029d85edfb21845bd9bec4a67dec74, type: 3}
+  hoverVolume: 1
+  clickSound: {fileID: 8300000, guid: fc637b5bf1f74674da40fe7058f03dcd, type: 3}
+  clickVolume: 1
 --- !u!1 &616356276
 GameObject:
   m_ObjectHideFlags: 0
@@ -2129,6 +2145,10 @@ MonoBehaviour:
   twistMultiplierOverride: 0
   dwellTimerOverride: 0
   useTwistHold: 1
+  hoverSound: {fileID: 8300000, guid: ee029d85edfb21845bd9bec4a67dec74, type: 3}
+  hoverVolume: 1
+  clickSound: {fileID: 8300000, guid: fc637b5bf1f74674da40fe7058f03dcd, type: 3}
+  clickVolume: 1
 --- !u!65 &699482061
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2575,6 +2595,10 @@ MonoBehaviour:
   twistMultiplierOverride: 0
   dwellTimerOverride: 0
   useTwistHold: 1
+  hoverSound: {fileID: 8300000, guid: ee029d85edfb21845bd9bec4a67dec74, type: 3}
+  hoverVolume: 1
+  clickSound: {fileID: 8300000, guid: fc637b5bf1f74674da40fe7058f03dcd, type: 3}
+  clickVolume: 1
 --- !u!65 &989022509
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3262,6 +3286,10 @@ MonoBehaviour:
   twistMultiplierOverride: 0
   dwellTimerOverride: 0
   useTwistHold: 1
+  hoverSound: {fileID: 8300000, guid: ee029d85edfb21845bd9bec4a67dec74, type: 3}
+  hoverVolume: 1
+  clickSound: {fileID: 8300000, guid: fc637b5bf1f74674da40fe7058f03dcd, type: 3}
+  clickVolume: 1
 --- !u!65 &1473362334
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4437,6 +4465,10 @@ MonoBehaviour:
   twistMultiplierOverride: 0
   dwellTimerOverride: 0
   useTwistHold: 1
+  hoverSound: {fileID: 8300000, guid: ee029d85edfb21845bd9bec4a67dec74, type: 3}
+  hoverVolume: 1
+  clickSound: {fileID: 8300000, guid: fc637b5bf1f74674da40fe7058f03dcd, type: 3}
+  clickVolume: 1
 --- !u!1001 &2140447681
 PrefabInstance:
   m_ObjectHideFlags: 0

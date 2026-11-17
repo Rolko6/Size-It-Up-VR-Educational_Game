@@ -35,7 +35,21 @@ public class ScoreDisplay : MonoBehaviour
     [TextArea(2, 4)]
     public string pendingMessage = "<b>How tall is it really?</b>\nResize it, then SUBMIT\nto see your score.";
 
+    [Header("Sounds")]
+    [Tooltip("When set, the earned stars light up one after another after SUBMIT, each with this sound (1 star = once, 3 stars = three times). Empty = they all light up at once, silently.")]
+    public AudioClip starSound;
+    [Tooltip("Played once after the third star, only for a full score (3 stars). Empty = none.")]
+    public AudioClip threeStarsSound;
+    [Tooltip("Played once after SUBMIT when no star was earned (0 stars). Empty = silent.")]
+    public AudioClip noStarsSound;
+    [Range(0f, 1f)] public float soundVolume = 1f;
+    [Tooltip("Seconds between the stars lighting up.")]
+    public float starDelay = 0.5f;
+    [Tooltip("Extra pause (s) after the third star before the three-stars sound, to set it apart.")]
+    public float threeStarsPause = 0.4f;
+
     readonly GameObject[] stars = new GameObject[3];
+    AudioSource audioSource;
     Material starOn, starOff;
     bool showing;
     SizeInteractable following; // set while the "before submit" card tracks the animal
@@ -59,6 +73,7 @@ public class ScoreDisplay : MonoBehaviour
         gameObject.SetActive(true);
 
         if (text != null) text.text = Title(target.DisplayName) + pendingMessage;
+        StopAllCoroutines();
         SetStars(0);
         FollowTarget();
     }
@@ -101,8 +116,48 @@ public class ScoreDisplay : MonoBehaviour
                 $"<size=80%>{(diffPercent >= 0 ? "+" : "")}{diffPercent:0}% {(diffPercent >= 0 ? "too big" : "too small")}</size>";
         }
 
-        SetStars(starCount);
+        StopAllCoroutines();
+        if (starSound != null && starCount > 0) { SetStars(0); StartCoroutine(RevealStars(starCount)); }
+        else SetStars(starCount);
+        if (starCount == 0 && noStarsSound != null) StartCoroutine(PlayAfter(noStarsSound, starDelay));
         if (followModel) PlaceAbove(anchor, modelTopY);
+    }
+
+    // The earned stars light up one by one, each with the star sound; a full score ends with
+    // the three-stars sound.
+    System.Collections.IEnumerator RevealStars(int starCount)
+    {
+        yield return new WaitForSeconds(starDelay);
+        for (int i = 1; i <= starCount; i++)
+        {
+            SetStars(i);
+            PlaySound(starSound);
+            yield return new WaitForSeconds(starDelay);
+        }
+        if (starCount >= 3 && threeStarsSound != null)
+        {
+            yield return new WaitForSeconds(threeStarsPause);
+            PlaySound(threeStarsSound);
+        }
+    }
+
+    // Same short pause as before the first star, so the card is up when it plays.
+    System.Collections.IEnumerator PlayAfter(AudioClip clip, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        PlaySound(clip);
+    }
+
+    void PlaySound(AudioClip clip)
+    {
+        if (clip == null) return;
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+            audioSource.playOnAwake = false;
+            audioSource.spatialBlend = 0f; // 2D
+        }
+        audioSource.PlayOneShot(clip, soundVolume);
     }
 
     void SetStars(int starCount)

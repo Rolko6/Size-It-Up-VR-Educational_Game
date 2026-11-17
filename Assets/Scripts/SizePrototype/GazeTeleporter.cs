@@ -38,6 +38,12 @@ public class GazeTeleporter : MonoBehaviour
     [Tooltip("If the animal hides the control panel after a jump, the panel comes closer, but not nearer than this (m).")]
     public float minPanelDistance = 1.2f;
 
+    [Header("Sound")]
+    [Tooltip("Played once when a teleport starts (after the tap on a valid spot). Empty = silent.")]
+    public AudioClip teleportSound;
+    [Range(0f, 1f)] public float teleportVolume = 1f;
+    AudioSource audioSource;
+
     [Header("Look")]
     [Tooltip("Unlit transparent material for the arc and the ring (its colour is used).")]
     public Material material;
@@ -198,6 +204,16 @@ public class GazeTeleporter : MonoBehaviour
         busy = true;
         arc.enabled = false;
         ring.gameObject.SetActive(false);
+        if (teleportSound != null)
+        {
+            if (audioSource == null)
+            {
+                audioSource = gameObject.AddComponent<AudioSource>();
+                audioSource.playOnAwake = false;
+                audioSource.spatialBlend = 0f; // 2D
+            }
+            audioSource.PlayOneShot(teleportSound, teleportVolume);
+        }
         if (fader != null) yield return fader.FadeOut(blinkDuration);
 
         Vector3 oldPos = transform.position;

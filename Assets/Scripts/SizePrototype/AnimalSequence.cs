@@ -17,6 +17,14 @@ public class AnimalSequence : MonoBehaviour
     public bool overrideFloorY = false;
     public float floorY = 0.6f;
 
+    [Tooltip("On: every spawned animal starts (and restarts) at a random size inside Start Size Range (m) - so it is never tiny or huge - still clearly off its real size when the range allows it.")]
+    public bool useStartSizeRange = false;
+    public Vector2 startSizeRange = new Vector2(0.5f, 2f);
+
+    [Tooltip("Given to every spawned animal: loops while the player resizes it (e.g. a ratchet 'click-click'). Empty = keep the animal's own (usually none).")]
+    public AudioClip sizingSound;
+    [Range(0f, 1f)] public float sizingVolume = 0.8f;
+
     public SizeInteractable Current { get; private set; }
     public int CurrentIndex { get; private set; } = -1;
     public int Count => animals.Count;
@@ -39,6 +47,13 @@ public class AnimalSequence : MonoBehaviour
         Current = Instantiate(animals[index], transform.position, transform.rotation);
         Current.name = animals[index].name;
         if (overrideFloorY) Current.floorY = floorY; // before its Start places it on the floor
+        if (useStartSizeRange)
+        {
+            Current.useStartRange = true; // before its Start picks the first size
+            Current.startRangeMin = startSizeRange.x;
+            Current.startRangeMax = startSizeRange.y;
+        }
+        if (sizingSound != null) { Current.sizingSound = sizingSound; Current.sizingVolume = sizingVolume; }
         return Current;
     }
 

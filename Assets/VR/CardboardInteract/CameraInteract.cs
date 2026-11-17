@@ -78,6 +78,8 @@ public class CameraInteract : MonoBehaviour
                     twistMultiplier = defaultTwistMultiplier;
                 timer = Time.time;
                 holdStart = -1f;
+                // Tells the newly looked-at object (e.g. a button plays its hover click).
+                selected.SendMessage("GazeEnter", SendMessageOptions.DontRequireReceiver);
                 startAngle = transform.rotation.eulerAngles.z > 180 ? transform.rotation.eulerAngles.z - 360 : transform.rotation.eulerAngles.z;
             }
         }
