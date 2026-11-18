@@ -6093,7 +6093,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!108 &636485363
 Light:
   m_ObjectHideFlags: 0
@@ -6101,7 +6101,7 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 636485362}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 13
   m_Type: 1
   m_Color: {r: 0.75, g: 0.92, b: 1, a: 1}
@@ -12121,7 +12121,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!220 &1169929469
 LightProbeGroup:
   m_ObjectHideFlags: 0
@@ -12129,7 +12129,7 @@ LightProbeGroup:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1169929468}
-  m_Enabled: 1
+  m_Enabled: 0
   m_SourcePositions:
   - {x: -8.5, y: 1, z: -9.8}
   - {x: -8.5, y: 3.2, z: -9.8}
@@ -12800,6 +12800,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 92708564b0e931e46b10a310f8d66cf7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FrameRateSetup
+  showFps: 1
+  updateInterval: 0.5
+  offsetFromCamera: {x: 0, y: -0.12, z: 0.6}
+  fontSize: 0.35
 --- !u!4 &1237720184
 Transform:
   m_ObjectHideFlags: 0
