@@ -1,7 +1,7 @@
 using UnityEngine;
 using TMPro;
 
-// Prototype v0: look at the OK button to confirm the current guess. The guessed object
+// Prototype v0: look at the OK button and tap to confirm the current guess. The guessed object
 // stays at the size the player chose, a translucent ghost at the real size appears on the
 // same spot, and a score card (guess vs real in meters + 0-3 stars) floats above them.
 public class ConfirmButton : Interactive
@@ -16,7 +16,8 @@ public class ConfirmButton : Interactive
 
     void Awake()
     {
-        interactModeOverride = InteractMode.Dwell;
+        // Look at the button and tap (like the teleport).
+        interactModeOverride = InteractMode.Press;
     }
 
     public new void Interact()

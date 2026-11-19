@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 
 public class TriggerInteract : MonoBehaviour
 {
@@ -53,9 +54,12 @@ public class TriggerInteract : MonoBehaviour
 
     void Update()
     {
-        if (Touchscreen.current == null)
+        // The Cardboard button is a screen tap; in the editor / on PC the left mouse button.
+        ButtonControl press = Touchscreen.current != null ? Touchscreen.current.primaryTouch.press
+                            : Mouse.current != null ? Mouse.current.leftButton : null;
+        if (press == null)
             return;
-        
+
         // OBJECT INTERACT - Press
         // This is used for interacting with objects containing the "Interact" script, similar to Twist and Dwell
         if(CameraInteract.selected && CameraInteract.selected.interactModeOverride == InteractMode.Press)
@@ -72,7 +76,7 @@ public class TriggerInteract : MonoBehaviour
             pressReticle.SetActive(true);
             pressRing.SetActive(true);
 
-            if (Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+            if (press.wasPressedThisFrame)
             {
                 pressBeganInGlobalSpace = false;
 
@@ -108,7 +112,7 @@ public class TriggerInteract : MonoBehaviour
             // Turn off press ring
             pressRing.SetActive(false);
             
-            if (Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+            if (press.wasPressedThisFrame)
             {
                 longPress = false;
                 objectHoldTimer = minObjectHoldTime;
@@ -116,7 +120,7 @@ public class TriggerInteract : MonoBehaviour
                 CameraInteract.selected.SendMessage("InteractHoldStart", HeadPitch, SendMessageOptions.DontRequireReceiver);
             }
 
-            if (Touchscreen.current.primaryTouch.press.isPressed && pressBeganInGlobalSpace == false)
+            if (press.isPressed && pressBeganInGlobalSpace == false)
             {
                 // Continuous value while held (e.g. resize-by-head-tilt). Fires every frame,
                 // independent of the long-press timer below, for as long as the trigger is down.
@@ -145,7 +149,7 @@ public class TriggerInteract : MonoBehaviour
                 }
             }
 
-            if (Touchscreen.current.primaryTouch.press.wasReleasedThisFrame && pressBeganInGlobalSpace == false)
+            if (press.wasReleasedThisFrame && pressBeganInGlobalSpace == false)
             {
                 // Turn off hold visual
                 holdCircle.SetActive(false);
@@ -178,14 +182,14 @@ public class TriggerInteract : MonoBehaviour
             // Turn on base
             baseReticle.SetActive(true);
             
-            if (Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+            if (press.wasPressedThisFrame)
             {
                 longPress = false;
                 globalHoldTimer = minGlobalHoldTime;
                 pressBeganInGlobalSpace = true;
             }
 
-            if (Touchscreen.current.primaryTouch.press.isPressed && longPress == false && pressBeganInGlobalSpace == true)
+            if (press.isPressed && longPress == false && pressBeganInGlobalSpace == true)
             {
                 if (globalHoldTimer > 0f)
                 {
@@ -199,7 +203,7 @@ public class TriggerInteract : MonoBehaviour
                 }
             }
 
-            if (Touchscreen.current.primaryTouch.press.wasReleasedThisFrame && longPress == false && pressBeganInGlobalSpace == true)
+            if (press.wasReleasedThisFrame && longPress == false && pressBeganInGlobalSpace == true)
             {
                 // Execute logic defined in GlobalTriggerPress
                 globalTriggerPress.Execute();

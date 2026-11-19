@@ -34,6 +34,9 @@ public class ScoreDisplay : MonoBehaviour
     public bool showBeforeSubmit = false;
     [TextArea(2, 4)]
     public string pendingMessage = "<b>How tall is it really?</b>\nResize it, then SUBMIT\nto see your score.";
+    [Tooltip("The same message in Finnish (shown when the game language is Finnish).")]
+    [TextArea(2, 4)]
+    public string pendingMessageFinnish = "<b>Kuinka korkea se oikeasti on?</b>\nMuuta kokoa ja paina VAHVISTA\nnähdäksesi pisteesi.";
 
     [Header("Sounds")]
     [Tooltip("When set, the earned stars light up one after another after SUBMIT, each with this sound (1 star = once, 3 stars = three times). Empty = they all light up at once, silently.")]
@@ -72,7 +75,7 @@ public class ScoreDisplay : MonoBehaviour
         if (!UseUIStars && stars[0] == null) BuildStars();
         gameObject.SetActive(true);
 
-        if (text != null) text.text = Title(target.DisplayName) + pendingMessage;
+        if (text != null) text.text = Title(target.DisplayName) + Lang.T(pendingMessage, pendingMessageFinnish);
         StopAllCoroutines();
         SetStars(0);
         FollowTarget();
@@ -81,7 +84,7 @@ public class ScoreDisplay : MonoBehaviour
     string Title(string animalName)
     {
         if (!showName || string.IsNullOrEmpty(animalName)) return "";
-        return $"<size=120%><b><color=#FFD84D>{animalName.ToUpperInvariant()}</color></b></size>\n";
+        return $"<size=120%><b><color=#FFD84D>{Lang.Animal(animalName).ToUpperInvariant()}</color></b></size>\n";
     }
 
     void LateUpdate()
@@ -105,15 +108,19 @@ public class ScoreDisplay : MonoBehaviour
         gameObject.SetActive(true);
 
         float diffPercent = (guessMeters / realMeters - 1f) * 100f;
-        string verdict = starCount == 3 ? "Excellent!" : starCount == 2 ? "Close!" : starCount == 1 ? "Not bad" : "Way off";
+        string verdict = starCount == 3 ? Lang.T("Excellent!", "Erinomaista!")
+                       : starCount == 2 ? Lang.T("Close!", "Lähellä!")
+                       : starCount == 1 ? Lang.T("Not bad", "Ei huono")
+                       : Lang.T("Way off", "Kaukana");
+        string tooBigSmall = diffPercent >= 0 ? Lang.T("too big", "liian iso") : Lang.T("too small", "liian pieni");
         if (text != null)
         {
             text.text =
                 Title(animalName) +
                 $"<b>{verdict}</b>\n" +
-                $"Your guess: <b>{guessMeters:0.00} m</b>\n" +
-                $"Real size: <b><color=#8CCBFF>{realMeters:0.00} m</color></b>\n" +
-                $"<size=80%>{(diffPercent >= 0 ? "+" : "")}{diffPercent:0}% {(diffPercent >= 0 ? "too big" : "too small")}</size>";
+                $"{Lang.T("Your guess", "Arvauksesi")}: <b>{guessMeters:0.00} m</b>\n" +
+                $"{Lang.T("Real size", "Oikea koko")}: <b><color=#8CCBFF>{realMeters:0.00} m</color></b>\n" +
+                $"<size=80%>{(diffPercent >= 0 ? "+" : "")}{diffPercent:0}% {tooBigSmall}</size>";
         }
 
         StopAllCoroutines();
