@@ -1384,6 +1384,7 @@ GameObject:
   - component: {fileID: 167928956}
   - component: {fileID: 167928958}
   - component: {fileID: 167928957}
+  - component: {fileID: 167928959}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -1510,6 +1511,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 167928955}
   m_CullTransparentMesh: 1
+--- !u!114 &167928959
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 167928955}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 776b1f375ad315943a25f41f3f826754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  english: <b>RESTART</b>
+  finnish: <b>ALUSTA</b>
 --- !u!1001 &169425503
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2957,6 +2972,7 @@ GameObject:
   - component: {fileID: 284475580}
   - component: {fileID: 284475582}
   - component: {fileID: 284475581}
+  - component: {fileID: 284475583}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -3083,6 +3099,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 284475579}
   m_CullTransparentMesh: 1
+--- !u!114 &284475583
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 284475579}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 776b1f375ad315943a25f41f3f826754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  english: <b>NEXT</b>
+  finnish: <b>SEURAAVA</b>
 --- !u!1001 &296651244
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5872,6 +5902,7 @@ GameObject:
   - component: {fileID: 624651369}
   - component: {fileID: 624651371}
   - component: {fileID: 624651370}
+  - component: {fileID: 624651372}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -5998,6 +6029,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 624651368}
   m_CullTransparentMesh: 1
+--- !u!114 &624651372
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 624651368}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 776b1f375ad315943a25f41f3f826754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  english: <b>MENU</b>
+  finnish: <b>VALIKKO</b>
 --- !u!1001 &630307573
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6093,7 +6138,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!108 &636485363
 Light:
   m_ObjectHideFlags: 0
@@ -6101,7 +6146,7 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 636485362}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 13
   m_Type: 1
   m_Color: {r: 0.75, g: 0.92, b: 1, a: 1}
@@ -6920,6 +6965,7 @@ MonoBehaviour:
     Resize it, then SUBMIT
 
     to see your score.'
+  pendingMessageFinnish: "<b>Kuinka korkea se oikeasti on?</b>\nMuuta kokoa ja paina VAHVISTA\nn\xE4hd\xE4ksesi pisteesi."
   starSound: {fileID: 0}
   threeStarsSound: {fileID: 0}
   noStarsSound: {fileID: 0}
@@ -11213,6 +11259,7 @@ MonoBehaviour:
     Resize it, then SUBMIT
 
     to see your score.'
+  pendingMessageFinnish: "<b>Kuinka korkea se oikeasti on?</b>\nMuuta kokoa ja paina VAHVISTA\nn\xE4hd\xE4ksesi pisteesi."
   starSound: {fileID: 8300000, guid: 45212d74016fe2544a1d3c1106a9ef31, type: 3}
   threeStarsSound: {fileID: 8300000, guid: f424dc5543524fc4b97d55d071f52fe8, type: 3}
   noStarsSound: {fileID: 8300000, guid: 65717666fa05fa646aad30f8fb08c1c1, type: 3}
@@ -11670,6 +11717,7 @@ GameObject:
   - component: {fileID: 1146049147}
   - component: {fileID: 1146049149}
   - component: {fileID: 1146049148}
+  - component: {fileID: 1146049150}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -11796,6 +11844,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1146049146}
   m_CullTransparentMesh: 1
+--- !u!114 &1146049150
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1146049146}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 776b1f375ad315943a25f41f3f826754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  english: <b>SUBMIT</b>
+  finnish: <b>VAHVISTA</b>
 --- !u!1 &1149373711
 GameObject:
   m_ObjectHideFlags: 0
@@ -12121,7 +12183,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!220 &1169929469
 LightProbeGroup:
   m_ObjectHideFlags: 0
@@ -12129,7 +12191,7 @@ LightProbeGroup:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1169929468}
-  m_Enabled: 1
+  m_Enabled: 0
   m_SourcePositions:
   - {x: -8.5, y: 1, z: -9.8}
   - {x: -8.5, y: 3.2, z: -9.8}

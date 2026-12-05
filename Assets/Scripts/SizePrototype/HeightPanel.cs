@@ -1,17 +1,16 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using TMPro;
 
-// The YOUR HEIGHT page of the main menu: a slider (track + knob) the player sets just by
-// looking at it, plus - and + buttons for fine steps of 1 cm.
-//   Slider: look at a spot on the track for a moment and the knob glides there; looking
-//           away leaves it where it is. (A short delay keeps a gaze that only passes over
-//           the track from changing anything.)
-//   - / + : normal gaze buttons (1.5 s); keep looking and they repeat.
+// The YOUR HEIGHT page of the main menu: - and + buttons change the height, the slider
+// (track + knob) only shows it.
+//   - / + : look and tap for 1 cm; keep the finger on the screen (and keep looking) and
+//           they repeat faster.
 // Every change is saved (PlayerHeightSettings) and the menu camera moves to the new eye
 // height right away (PlayerEyeHeight.Apply).
 public class HeightPanel : MonoBehaviour
 {
-    [Tooltip("The slider's track (needs a BoxCollider covering it for the gaze).")]
+    [Tooltip("The slider's track (only shows the height).")]
     public RectTransform track;
     public RectTransform knob;
     [Tooltip("Optional: the coloured part of the track left of the knob (Image, Filled horizontally).")]
@@ -21,23 +20,16 @@ public class HeightPanel : MonoBehaviour
     public PlayerEyeHeight eyeHeight;
     public MenuDwellButton minusButton, plusButton;
 
-    [Tooltip("Seconds of looking at the track before the knob starts to follow.")]
-    public float gazeDelay = 0.35f;
-    [Tooltip("How fast the knob follows the gaze (higher = snappier).")]
-    public float followSpeed = 6f;
-    [Tooltip("Seconds between repeats while looking at - / + after it fired.")]
+    [Tooltip("Seconds between repeats while the tap is held on - / +.")]
     public float repeatInterval = 0.12f;
 
     float height;
-    float gazeSince = -1f;
     int repeatDir;
     float nextRepeat;
-    BoxCollider trackCollider;
 
     void OnEnable()
     {
         height = PlayerHeightSettings.Height;
-        if (track != null) trackCollider = track.GetComponent<BoxCollider>();
         Refresh();
     }
 
@@ -56,30 +48,20 @@ public class HeightPanel : MonoBehaviour
 
     void Update()
     {
-        // keep stepping while the player keeps looking at the button that just fired
+        // keep stepping while the player holds the tap and keeps looking at the button that just fired
         if (repeatDir != 0)
         {
             MenuDwellButton held = repeatDir > 0 ? plusButton : minusButton;
-            if (held == null || CameraInteract.selected != held) repeatDir = 0;
+            if (held == null || CameraInteract.selected != held || !TapHeld()) repeatDir = 0;
             else if (Time.time >= nextRepeat) { SetHeight(Mathf.Round(height * 100f + repeatDir) / 100f); nextRepeat = Time.time + repeatInterval; }
         }
+    }
 
-        // the slider follows the gaze
-        Camera cam = Camera.main;
-        if (trackCollider == null || cam == null) return;
-        Ray ray = new Ray(cam.transform.position, cam.transform.forward);
-        if (trackCollider.Raycast(ray, out RaycastHit hit, 20f))
-        {
-            if (gazeSince < 0f) gazeSince = Time.time;
-            if (Time.time - gazeSince < gazeDelay) return;
-            Vector3 local = track.InverseTransformPoint(hit.point);
-            Rect r = track.rect;
-            float t = Mathf.Clamp01((local.x - r.xMin) / r.width);
-            float target = Mathf.Lerp(PlayerHeightSettings.Min, PlayerHeightSettings.Max, t);
-            float next = Mathf.Lerp(height, target, 1f - Mathf.Exp(-followSpeed * Time.deltaTime));
-            if (Mathf.Abs(next - height) > 0.0005f) SetHeight(next);
-        }
-        else gazeSince = -1f;
+    // Finger still on the screen (Cardboard button held); mouse in the editor.
+    static bool TapHeld()
+    {
+        if (Touchscreen.current != null) return Touchscreen.current.primaryTouch.press.isPressed;
+        return Mouse.current != null && Mouse.current.leftButton.isPressed;
     }
 
     void SetHeight(float h)
