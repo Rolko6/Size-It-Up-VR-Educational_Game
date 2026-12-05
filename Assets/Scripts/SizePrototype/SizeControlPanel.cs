@@ -36,6 +36,13 @@ public class SizeControlPanel : MonoBehaviour
     [Tooltip("Hide the animal (and its ghost) while the rules are open: a big random start size could otherwise poke through the rules screen. It appears when the player looks at START.")]
     public bool hideTargetDuringRules = true;
 
+    [Header("Name puzzle")]
+    [Tooltip("Optional: after SUBMIT the player spells the animal's name with letter cubes; NEXT unlocks when it is done. The name on the score card shows \"???\" until then.")]
+    public NamePuzzle namePuzzle;
+
+    bool PuzzleOn => namePuzzle != null && namePuzzle.isActiveAndEnabled;
+    bool NameDone => !PuzzleOn || namePuzzle.IsSolvedFor(target);
+
     [Header("Main menu scene")]
     [Tooltip("Scene the MENU button goes back to (when there is no in-scene intro panel).")]
     public string menuSceneName = "MainMenu";
@@ -64,6 +71,7 @@ public class SizeControlPanel : MonoBehaviour
 
     void Start()
     {
+        if (namePuzzle != null) namePuzzle.Finished += OnNameSolved;
         if (sequence != null) SetTarget(sequence.SpawnFirst());
         if (introPanel != null)
         {
@@ -162,12 +170,21 @@ public class SizeControlPanel : MonoBehaviour
         {
             target.Reveal();
         }
+        if (PuzzleOn && target.Revealed && !NameDone) namePuzzle.Begin(target);
+        RefreshButtons();
+    }
+
+    // The name was spelled: show it on the score card (with the bonus) and unlock NEXT.
+    void OnNameSolved()
+    {
+        if (Score != null) Score.SetNameHidden(false, "<color=#FFD84D><b>" + Lang.T("Name: +1 bonus!", "Nimi: +1 bonus!") + "</b></color>");
         RefreshButtons();
     }
 
     public void Restart()
     {
         if (target == null || IntroOpen || switching) return;
+        if (namePuzzle != null) namePuzzle.Clear(); // a solved name stays solved
         target.ResetGuess();
         ShowPendingScore();
         RefreshButtons();
@@ -186,6 +203,8 @@ public class SizeControlPanel : MonoBehaviour
     void SetTarget(SizeInteractable newTarget)
     {
         if (confirm != null && confirm.scoreDisplay != null) confirm.scoreDisplay.Hide();
+        if (namePuzzle != null) namePuzzle.Clear();
+        if (Score != null) Score.SetNameHidden(PuzzleOn); // "???" until the name is spelled
         hiddenColliders.Clear(); // they belonged to the previous object
         target = newTarget;
         if (confirm != null) confirm.target = newTarget;
@@ -203,6 +222,6 @@ public class SizeControlPanel : MonoBehaviour
     {
         if (submitButton != null) submitButton.interactable = target != null && !target.Revealed && !IntroOpen && !switching;
         if (restartButton != null) restartButton.interactable = target != null && !IntroOpen && !switching;
-        if (nextButton != null) nextButton.interactable = sequence != null && target != null && target.Revealed && !IntroOpen && !switching;
+        if (nextButton != null) nextButton.interactable = sequence != null && target != null && target.Revealed && NameDone && !IntroOpen && !switching;
     }
 }

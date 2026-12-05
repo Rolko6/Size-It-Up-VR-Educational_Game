@@ -92,6 +92,7 @@ MonoBehaviour:
   twistMultiplierOverride: 0
   dwellTimerOverride: 0
   displayName: Humpback Whale
+  puzzleWord: Whale
   measure: 1
   realSizeMeters: 14
   minSize: 0.5
