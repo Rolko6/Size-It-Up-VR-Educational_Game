@@ -23,11 +23,34 @@ public class MenuDwellButton : Interactive
     [Range(0f, 1f)] public float clickVolume = 1f;
 
     AudioSource audioSource;
+    GazeHighlight highlight;
 
     void Awake()
     {
         // Look at the button and tap (like the teleport).
         interactModeOverride = InteractMode.Press;
+        // Grows + yellow edge while looked at, so the player sees it can be tapped.
+        Button button = GetComponent<Button>();
+        highlight = GazeHighlight.On(gameObject);
+        highlight.canPress = button.IsInteractable;
+    }
+
+    void Start() => FitCollider();
+
+    // The size of a UI element can change after Awake (layout, scripts): keep the collider on it.
+    void OnRectTransformDimensionsChange() => FitCollider();
+
+    // The BoxCollider covers exactly the button's rectangle. Without this a collider centred
+    // on a pivot that is not in the middle (e.g. the language flags, pivot on the left edge)
+    // sits half a button to the side, and looking at the button misses it.
+    void FitCollider()
+    {
+        var rectTransform = transform as RectTransform;
+        var box = GetComponent<BoxCollider>();
+        if (rectTransform == null || box == null) return;
+        Rect r = rectTransform.rect;
+        box.center = new Vector3(r.center.x, r.center.y, box.center.z);
+        box.size = new Vector3(r.width, r.height, box.size.z);
     }
 
     // Sent by CameraInteract when the gaze moves onto this button.
@@ -47,6 +70,7 @@ public class MenuDwellButton : Interactive
     {
         Button button = GetComponent<Button>();
         if (!button.IsInteractable()) return;
+        if (highlight != null) highlight.Press();
         PlayClick();
         button.onClick.Invoke();
     }

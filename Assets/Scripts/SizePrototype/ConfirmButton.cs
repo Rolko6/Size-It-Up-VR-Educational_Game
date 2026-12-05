@@ -14,15 +14,24 @@ public class ConfirmButton : Interactive
 
     public int LastStars { get; private set; } = -1;
 
+    GazeHighlight highlight;
+
     void Awake()
     {
         // Look at the button and tap (like the teleport).
         interactModeOverride = InteractMode.Press;
+        // Grows while looked at (only when it is looked at directly, i.e. has a collider).
+        if (GetComponent<Collider>() != null)
+        {
+            highlight = GazeHighlight.On(gameObject);
+            highlight.canPress = () => target != null && !target.Revealed;
+        }
     }
 
     public new void Interact()
     {
         if (target == null || target.Revealed) return;
+        if (highlight != null) highlight.Press();
 
         float guess = target.CurrentSize;
         float real = target.realSizeMeters;
