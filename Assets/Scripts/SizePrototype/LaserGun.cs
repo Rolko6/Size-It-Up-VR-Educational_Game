@@ -75,6 +75,7 @@ public class LaserGun : MonoBehaviour
         SizeInteractable target = controlPanel != null ? controlPanel.target : null;
         bool firing = target != null && head != null && target.IsResizing;
 
+        audioSource.volume = beamVolume; // every frame, so it can be tuned in the Inspector while playing
         if (firing && beamSound != null) { if (!audioSource.isPlaying) audioSource.Play(); }
         else if (audioSource.isPlaying) audioSource.Stop();
 

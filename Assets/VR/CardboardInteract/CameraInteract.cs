@@ -66,6 +66,8 @@ public class CameraInteract : MonoBehaviour
         {
             if (!selected || hit.transform.gameObject != selected.gameObject)
             {
+                // Tells the object the gaze just left (e.g. a button stops its highlight).
+                if (selected) selected.SendMessage("GazeExit", SendMessageOptions.DontRequireReceiver);
                 selected = hit.transform.GetComponent<Interactive>();
                 lastMode = selected.interactModeOverride;
                 dwellTimer = selected.dwellTimerOverride;
@@ -85,6 +87,7 @@ public class CameraInteract : MonoBehaviour
         }
         else if (selected)
         {
+            selected.SendMessage("GazeExit", SendMessageOptions.DontRequireReceiver);
             selected = null;
         }
 
