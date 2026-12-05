@@ -26,6 +26,8 @@ public class SizeInteractable : Interactive
 
     [Tooltip("Name shown to the player (e.g. \"T-Rex\"). Empty = the object's name without \"_Size\".")]
     public string displayName = "";
+    [Tooltip("Optional shorter English word for the name puzzle (e.g. \"Shark\" for Great White Shark). Empty = the name above. In Finnish the Finnish name is used.")]
+    public string puzzleWord = "";
     [Tooltip("What the size means: Height (land animals), Length nose-to-tail (fish, whales) or Width (e.g. manta wingspan). All size fields below are in this measure.")]
     public MeasureAxis measure = MeasureAxis.Height;
     [Tooltip("Real size of this thing in meters, in the chosen Measure. For Height: floor to the very top (for animals: top of the head/ears, head held up as in the idle animation).")]
@@ -108,6 +110,11 @@ public class SizeInteractable : Interactive
             return n.Replace('_', ' ');
         }
     }
+    // The word the player spells in the NamePuzzle, in the game's language.
+    public string PuzzleWord =>
+        Lang.Finnish ? Lang.Animal(DisplayName)
+                     : (string.IsNullOrWhiteSpace(puzzleWord) ? DisplayName : puzzleWord.Trim());
+
     public bool Revealed { get; private set; }
     public GameObject Ghost { get; private set; }
 

@@ -12,6 +12,8 @@ public class ScoreDisplay : MonoBehaviour
 {
     [Tooltip("3D TextMeshPro or Canvas TextMeshProUGUI.")]
     public TMP_Text text;
+    [Tooltip("Optional separate text for the title (the animal's name, or \"???\" before the name puzzle is solved). Empty = the title is the first line of Text.")]
+    public TMP_Text titleText;
     [Tooltip("Optional: UI star Images on a Canvas card. When set, these are tinted instead of building mesh stars.")]
     public UnityEngine.UI.Image[] starImages;
     [Tooltip("Unlit material the stars are made from (tinted on/off). Referenced here so it ships in builds.")]
@@ -57,6 +59,31 @@ public class ScoreDisplay : MonoBehaviour
     bool showing;
     SizeInteractable following; // set while the "before submit" card tracks the animal
 
+    // The card's text is the title (animal name) + body; kept apart so the name can be
+    // hidden ("???") until the NamePuzzle is solved, then shown without rebuilding the rest.
+    bool nameHidden;
+    string titleName = "", body = "";
+
+    void Render()
+    {
+        if (titleText != null)
+        {
+            titleText.text = TitleLine(titleName);
+            if (text != null) text.text = body;
+        }
+        else if (text != null) text.text = Title(titleName) + body;
+    }
+
+    // Hidden: the title shows "???" instead of the name. extraLine is added under the text
+    // (e.g. the name puzzle's bonus), only while the card is showing.
+    public void SetNameHidden(bool hidden, string extraLine = null)
+    {
+        nameHidden = hidden;
+        if (!showing) return;
+        if (!string.IsNullOrEmpty(extraLine)) body += "\n" + extraLine;
+        Render();
+    }
+
     bool UseUIStars => starImages != null && starImages.Length > 0;
 
     void Awake()
@@ -75,16 +102,26 @@ public class ScoreDisplay : MonoBehaviour
         if (!UseUIStars && stars[0] == null) BuildStars();
         gameObject.SetActive(true);
 
-        if (text != null) text.text = Title(target.DisplayName) + Lang.T(pendingMessage, pendingMessageFinnish);
+        titleName = target.DisplayName;
+        body = Lang.T(pendingMessage, pendingMessageFinnish);
+        Render();
         StopAllCoroutines();
         SetStars(0);
         FollowTarget();
     }
 
+    // Title as the first line of the card's text (when there is no separate Title Text).
     string Title(string animalName)
     {
+        string line = TitleLine(animalName);
+        return line.Length == 0 ? "" : $"<size=120%>{line}</size>\n";
+    }
+
+    string TitleLine(string animalName)
+    {
         if (!showName || string.IsNullOrEmpty(animalName)) return "";
-        return $"<size=120%><b><color=#FFD84D>{Lang.Animal(animalName).ToUpperInvariant()}</color></b></size>\n";
+        string name = nameHidden ? "???" : Lang.Animal(animalName).ToUpperInvariant();
+        return $"<b><color=#FFD84D>{name}</color></b>";
     }
 
     void LateUpdate()
@@ -113,15 +150,13 @@ public class ScoreDisplay : MonoBehaviour
                        : starCount == 1 ? Lang.T("Not bad", "Ei huono")
                        : Lang.T("Way off", "Kaukana");
         string tooBigSmall = diffPercent >= 0 ? Lang.T("too big", "liian iso") : Lang.T("too small", "liian pieni");
-        if (text != null)
-        {
-            text.text =
-                Title(animalName) +
-                $"<b>{verdict}</b>\n" +
-                $"{Lang.T("Your guess", "Arvauksesi")}: <b>{guessMeters:0.00} m</b>\n" +
-                $"{Lang.T("Real size", "Oikea koko")}: <b><color=#8CCBFF>{realMeters:0.00} m</color></b>\n" +
-                $"<size=80%>{(diffPercent >= 0 ? "+" : "")}{diffPercent:0}% {tooBigSmall}</size>";
-        }
+        titleName = animalName ?? "";
+        body =
+            $"<b>{verdict}</b>\n" +
+            $"{Lang.T("Your guess", "Arvauksesi")}: <b>{guessMeters:0.00} m</b>\n" +
+            $"{Lang.T("Real size", "Oikea koko")}: <b><color=#8CCBFF>{realMeters:0.00} m</color></b>\n" +
+            $"<size=80%>{(diffPercent >= 0 ? "+" : "")}{diffPercent:0}% {tooBigSmall}</size>";
+        Render();
 
         StopAllCoroutines();
         if (starSound != null && starCount > 0) { SetStars(0); StartCoroutine(RevealStars(starCount)); }
