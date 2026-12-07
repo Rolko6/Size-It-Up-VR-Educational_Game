@@ -47691,7 +47691,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1924524528}
   - component: {fileID: 1924524527}
-  - component: {fileID: 1924524526}
   m_Layer: 0
   m_Name: StartUp
   m_TagString: Untagged
@@ -47699,18 +47698,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1924524526
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1924524525}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 92708564b0e931e46b10a310f8d66cf7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FrameRateSetup
 --- !u!114 &1924524527
 MonoBehaviour:
   m_ObjectHideFlags: 0
